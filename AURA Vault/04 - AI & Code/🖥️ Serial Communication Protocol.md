@@ -21,7 +21,7 @@ status: active
 > Decide before firmware work starts — it determines what the Arduino sketch has to parse. See [[📐 Path Planning & G-code Generation]].
 
 > [!success] Decided and built 2026-12-28: translate in `backend/serial_ctrl.py`
-> The G-code emitter stays; `serial_ctrl.py` converts to `MOVE` / `SPRAY` / `HOME`. Tested against a fake Arduino (`backend/tools/test_serial_ctrl.py`), **not yet on hardware**. The Arduino side is [[aura_motion.ino]] (tested in simulation; X only; travels about 100 mm/s, paints at a steady 40 mm/s so no paint run-up is needed at that speed).
+> The G-code emitter stays; `serial_ctrl.py` converts to `MOVE` / `SPRAY` / `HOME`. Tested against a fake Arduino (`backend/tools/test_serial_ctrl.py`), first run on hardware 2026-12-28 about 17:46 (sample stripes, X only; Kurt: looks about right). The Arduino side is [[aura_motion.ino]] (tested in simulation; X only; travels about 100 mm/s, paints at a steady 40 mm/s so no paint run-up is needed at that speed).
 >
 > What the firmware must do:
 > - Print `ok` once at boot, and after every command.

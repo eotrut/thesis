@@ -38,7 +38,7 @@ status: active
 - [ ] Flash Arduino with **custom firmware** (not GRBL — no RAMPS/Marlin in the build). Must drive **both X drivers from one step routine** (R-02 mitigation) and parse the custom command set
 - [x] Define G-code command set — `G0` rapid (dry), `G1` paint move, `M3`/`M5` spray on/off, absolute mm at 2 dp. Emitted by `events_to_gcode()`, documented in [[📐 Path Planning & G-code Generation]]. Still to add during tuning: `F` feed rate and a `G21`/`G90` preamble
 - [x] **Decide the G-code bridge** — *2026-12-28: translate in `serial_ctrl.py`* ([[🖥️ Serial Communication Protocol]])
-- [ ] Python serial controller (`backend/serial_ctrl.py`) — *written 2026-12-28, tests pass against a fake Arduino; not yet run on hardware* ([[📌 Read First - Serial Controller & G-code Bridge Reminder]])
+- [ ] Python serial controller (`backend/serial_ctrl.py`) — *written 2026-12-28; first run on the X rails the same day with `aura_motion.ino`* ([[📌 Read First - Serial Controller & G-code Bridge Reminder]])
 - [ ] Add to the G-code emitter before it meets real hardware: `G28`/homing, `G21`/`G90` preamble, `F` feed rate, and the **+y-down → machine-frame Y flip** (wall space is top-left origin, +y down; see [[📐 Path Planning & G-code Generation]])
 - [ ] Sync test of both X rails and measure free stroke (planned 2026-12-28) — [[🧪 Calibration & Testing Log]] §6. *2026-12-28: sync passed with no load; free stroke not yet measured; repeat sync with Y mounted.*
 - [ ] Test XY movement to commanded coordinates

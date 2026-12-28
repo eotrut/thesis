@@ -7,7 +7,7 @@ status: draft
 
 > Motion sketch for `backend/serial_ctrl.py` ([[🖥️ Serial Communication Protocol]]). Copy of `backend/tools/aura_motion/aura_motion.ino`.
 >
-> **Tested 2026-12-28:** compiles for the Mega 2560; in a simulated board with the real `serial_ctrl.py`, the sample file and a full generated toolpath passed. **Not yet run on hardware.**
+> **Tested 2026-12-28:** compiles for the Mega 2560; in a simulated board with the real `serial_ctrl.py`, the sample file and a full generated toolpath passed. **First hardware run 2026-12-28 about 17:46** (`sample_stripes.gcode`, COM4, `--return`): Kurt reports it looks about right. X only, no sprayer connected.
 >
 > X only (0 to 900 mm, both motors from one loop). Y is read but not driven. Power-up position is X0: start on the pencil marks. Spray relay on pin 12 (also the board LED), flows only while moving; **nothing should be wired to it until its on/off level is checked.**
 

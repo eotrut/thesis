@@ -171,6 +171,8 @@ status: active
 
 **Then:** [[aura_motion.ino]] written for those commands and tested in simulation.
 
-**Next:** run it on the real rails (X only, nothing on the spray pin); X limit switches once bought.
+**First hardware run** (about 17:46): `sample_stripes.gcode` sent from the laptop over COM4; Kurt reports it looks about right. First time toolpath G-code has driven the motors.
+
+**Next:** X limit switches once bought; test the sprayer on its own.
 
 **Later:** test the sprayer on its own; check camera-to-wall measurements against a tape-measured panel; repeat sync test with the Y axis mounted.
