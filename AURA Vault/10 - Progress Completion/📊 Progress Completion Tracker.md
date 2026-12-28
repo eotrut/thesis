@@ -1,7 +1,7 @@
 ---
 tags: [project-management, progress, tracker]
 created: 2026-08-04
-updated: 2026-08-10
+updated: 2026-12-28
 status: active
 ---
 # 📊 Progress Completion Tracker
@@ -17,7 +17,7 @@ Each category is scored against its own phase in [[📋 Master Task Tracker]], w
 | Category | % Complete | Notes |
 |---|---|---|
 | **Planning & Concept Paper** | 100% | Concept paper submitted, architecture/budget/RQs locked |
-| **Hardware & Mechanical** | ~30% | Rails + Arduino bought; 2 of 3 motors/drivers procured; frame assembly not started — waiting on remaining parts. Dual V-slot bottom rail decided 2026-08-04 |
+| **Hardware & Mechanical** | ~30% | Rails + Arduino bought; All 3 motors/drivers procured (confirmed 2026-10-02); **frame assembly started 2026-10-01 (X / floor rails only)**; spray parts not bought. Dual V-slot bottom rail decided 2026-08-04 |
 | **Firmware & Motion Control** | ~15% | Command set defined; single-motor bench test done (2026-08-03); no full XY movement, no positional-accuracy test yet; G-code↔custom-command bridge still an open decision |
 | **AI & Software** | ~55% | YOLOv8n-seg trained (300 imgs, mAP@0.50 0.780) and deployed behind a live Flask API; homography/toolpath/colour-recommendation code built and verified. Still open: 1,000-image dataset target, `samples/` real-photo capture (see pinned reminder), homography validation, colour-rec evaluator study (n≥5) |
 | **System Integration** | 0% | Laptop↔Arduino serial link, spray-sync, dry runs, and paint tests haven't started — blocked on Phases 1–2 |
@@ -54,3 +54,8 @@ Assumes **Hardware & Mechanical → 100%** (frame assembled, all axes wired) onl
 - **2026-08-08** — Proposal defense held; panel gave six follow-up recommendations (color module reference-image + demographic input, mask-correction brush, paint-level sensor, gantry casters, adaptive PWM spray control). Logged as new [[📋 Master Task Tracker]] Phase 6. Not yet reflected in the percentages above — this is added scope, not completed progress; Kurt to reassess category %s once implementation starts.
 - **2026-08-08** — First of the six Phase 6 items **closed the same day**: the colour module's reference-image + demographic-category inputs are built, wired through `/api/recommend-colors` and the colour page, and verified against the loaded model ([[🎨 Color Recommendation Module]] § As-built record). **Percentages left unchanged, deliberately** — this closes added scope rather than pre-existing scope, and the constants are still untuned against real photos. Kurt's call whether AI & Software moves off ~55%.
 - **2026-08-10** — Code audit on the colour recommender found and fixed two defects: hardcoded palette-alternative offsets that had drifted once the lightness band widened, and zero real test coverage across three prior fix rounds (now covered by an 11-invariant suite, `backend/tools/test_color_recommender.py`). Fixed and pushed as `286515e`. **Recommendation, not yet applied: leave AI & Software at ~55%** — this is bug-fixing and hardening of already-counted shipped scope (the 2026-08-08 demographic feature), not new functionality, so it doesn't obviously move the needle the way new scope would. The one argument for a small bump is that a real automated test suite now exists where none did before — Kurt's call, per the standing rule above.
+- **2026-10-01** — Status sync, **percentages left unchanged (Kurt's call)**. Hardware note updated: frame assembly started (X / floor rails only). Dataset annotated to 1,000 images but not retrained, so AI & Software metrics are unchanged. Pre-defense software check passed (all test scripts, server, pages, API); integration gaps (no firmware, no `serial_ctrl.py`, undecided G-code bridge) are why Firmware stays ~15% and Integration 0% — see [[🧭 Prototype Defense Readiness]]. The 'Current Completion (as of 2026-08-04)' table above is otherwise still the 2026-08 baseline.
+- **2026-10-18** — Desktop app delivered after the prototype defense (panel changes, software only; hardware unchanged): app shell, CPU and CUDA Windows builds, demographic colour templates, warm UI, Licenses screen, AGPL-3.0 licence; all committed and on GitHub (`ae6b972`). See [[📋 Master Task Tracker]] Phase 7 and [[🎯 Prototype Defense - Panel Recommendations (Oct 2026)]]. **Percentages left unchanged — Kurt's call**; a nudge to AI & Software or Integration is his to decide (the desktop app is packaging and UI on already-counted scope, plus new templates).
+- **2026-11-22** — Status sync (percentages left unchanged, Kurt's call): wheels on the base platform, sprayer procured but untested, dual-X motors in sync, Y-axis not mounted, rails shortened (Y −10 in, X −9 in), serial controller and G-code bridge still not done. See [[🔧 Assembly Log]] and [[📅 Timeline & Milestones]].
+
+- **2026-12-28** — Status sync, **percentages left unchanged (Kurt's call)**. Y-axis being mounted (as of 2026-12-13); sync test of both X rails planned 2026-12-28; serial controller and G-code bridge not built.

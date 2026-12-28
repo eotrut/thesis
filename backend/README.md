@@ -401,7 +401,7 @@ Optional form fields:
   "was_clipped": true,
   "clipped_area_mm2": 9119.68,
   "clipped_pct": 1.48,
-  "travel_envelope_mm": [1371.6, 2743.2],
+  "travel_envelope_mm": [900.0, 2489.2],
   "travel_margin_mm": 50.0,
   "paintable_area_mm2": 605233.96,
   "row_count": 37,
@@ -461,7 +461,7 @@ machine runs at.
 **Reach.** The plan is clipped to the gantry's reachable travel before any row
 is generated, and `clipped_area_mm2` / `clipped_pct` report what was cut.
 
-This is not an error path. The X rail is 4.5 ft (1371.6 mm) — deliberately
+This is not an error path. The X rail is 3.75 ft (1143.0 mm) — deliberately
 shorter than most walls — so covering a full wall is a **multi-position
 workflow**: paint what this position reaches, slide the gantry over,
 re-calibrate, paint the next section. `was_clipped: true` is the normal case on
@@ -539,8 +539,8 @@ either way, but the confidence and mask quality are optimistic.
 | `AURA_WALL_HEIGHT_MM` | `1000` | Wall height, same caveat |
 | `AURA_NOZZLE_WIDTH_MM` | `25` | Spray deposition width — **placeholder**; measure it on the built rig before quoting coverage |
 | `AURA_SPRAY_OVERLAP` | `0.2` | Overlap between passes; `step_over = nozzle_width × (1 − overlap)` |
-| `AURA_TRAVEL_X_MM` | `1371.6` | X rail travel (4.5 ft). Toolpath is clipped to this |
-| `AURA_TRAVEL_Y_MM` | `2743.2` | Y rail travel (9 ft) |
+| `AURA_TRAVEL_X_MM` | `900.0` | Usable X travel from the start marks (rail is 3.75 ft / 1143 mm). Toolpath is clipped to this |
+| `AURA_TRAVEL_Y_MM` | `2489.2` | Y rail length (8 ft 2 in, cut from 9 ft) |
 | `AURA_TRAVEL_MARGIN_MM` | `50` | Homing/limit-switch clearance held back at **each** end — **provisional**, never measured on the frame |
 
 ## Frontend wiring
@@ -571,8 +571,10 @@ Override the port once with `?api=http://localhost:5050` — it is remembered in
   separate task, so today's millimetre figures are scale assumptions.
 - `AURA_NOZZLE_WIDTH_MM` is a placeholder until the spray assembly is chosen,
   which makes `row_count` and the coverage lengths provisional too.
-- `AURA_TRAVEL_MARGIN_MM` (50 mm) is likewise a placeholder — the frame is not
-  built, so the homing clearance has never been measured. It changes how much
+- `AURA_TRAVEL_MARGIN_MM` (50 mm) is likewise a placeholder — the homing
+  clearance has never been measured on the built frame. It changes how much
   gets clipped at the edges, so measure it before the first live run.
+  `AURA_TRAVEL_X_MM` / `AURA_TRAVEL_Y_MM` are rail lengths; the real carriage
+  stroke is shorter, so re-measure all three once the Y axis is mounted.
 - Flask's dev server is fine for a single-operator demo. It is not hardened, and
   binds `0.0.0.0`; set `AURA_HOST=127.0.0.1` on an untrusted network.

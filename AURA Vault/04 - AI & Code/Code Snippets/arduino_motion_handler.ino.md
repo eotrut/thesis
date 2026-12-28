@@ -7,6 +7,9 @@ status: draft
 
 > Minimal *custom* motion handler illustrating the serial contract from [[🖥️ Serial Communication Protocol]]. A GRBL/Marlin variant is **no longer an option** — those assume a RAMPS-style shield, which is not in this build ([[🔌 Electronics & Wiring]]). This custom sketch is the production path.
 
+> [!danger] Not for the X sync test (2026-12-28)
+> `G28` homes against limit switches, and none were installed as of 2026-11-22: the carriage would drive into the end of the rail.
+
 > [!warning] Pin numbers corrected 2026-08-04
 > The original constants (54/55/38, 60/61/56) were **RAMPS 1.4 pin assignments** and are meaningless now that the Mega wires straight to the TB6600s. Replaced with the direct-wiring pinout; X-left (3/4/5) is bench tested, the rest are planned.
 
@@ -21,7 +24,7 @@ status: draft
 
 const int XL_STEP = 3,  XL_DIR = 4,  XL_EN = 5;    // X-left  (bench tested)
 const int XR_STEP = 6,  XR_DIR = 7,  XR_EN = 8;    // X-right (mirrored)
-const int Y_STEP  = 9,  Y_DIR  = 10, Y_EN  = 11;   // Y (driver not yet procured)
+const int Y_STEP  = 9,  Y_DIR  = 10, Y_EN  = 11;   // Y (not yet bench tested)
 const int SPRAY_RELAY = 12;
 const int XMIN = 22, XMAX = 23, YMIN = 24;         // both X ends homed (R-02 check)
 

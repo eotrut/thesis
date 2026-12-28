@@ -1,7 +1,7 @@
 ---
 tags: [system-design, electronics, wiring]
 created: 2026-03-29
-updated: 2026-08-04
+updated: 2026-12-28
 status: active
 ---
 # 🔌 Electronics & Wiring
@@ -14,13 +14,13 @@ status: active
 
 ## Component Electrical Specs
 
-> [!important] The build needs **3** motors and **3** drivers; 2 of each are procured
-> Dual-X is retained — see [[⚙️ Mechanical Design]]. The two procured NEMA 23s are **both for the X-axis** (mirrored, anti-racking). The Y-axis motor and its driver are still outstanding; the budget plan is to borrow/reuse a spare for initial Y testing ([[💰 Budget Tracker]]).
+> [!important] The build needs **3** motors and **3** drivers; all of them are procured
+> Dual-X is retained — see [[⚙️ Mechanical Design]]. Two of the three NEMA 23s are for the X-axis (mirrored, anti-racking) and one is for Y. **All three motors and all three drivers are procured (confirmed by Kurt 2026-10-02)**; only TB6600 #1 has been bench tested. See [[💰 Budget Tracker]].
 
 | Component | Spec | Status |
 |---|---|---|
-| NEMA 23 stepper ×3 | 3A/phase, 24V drive | ⚠️ 2 of 3 procured (both X) |
-| TB6600 driver ×3 | up to 4.0A, 9–42V, microstep 1–1/32 | ⚠️ 2 of 3 procured |
+| NEMA 23 stepper ×3 | 3A/phase, 24V drive | ✅ 3 of 3 procured (2 X, 1 Y) |
+| TB6600 driver ×3 | up to 4.0A, 9–42V, microstep 1–1/32 | ✅ 3 of 3 procured |
 | Arduino Mega 2560 | 5V logic, USB-powered from laptop | ✅ Procured |
 | ~~RAMPS 1.4~~ | ~~interface shield~~ | ❌ Not in build |
 | PSU | 24V DC, 30A | ✅ Procured |
@@ -28,6 +28,9 @@ status: active
 | Limit switches ×4 | NO/NC to endstop pins | Pending |
 
 ## TB6600 DIP-Switch Configuration (per driver)
+
+> [!important] 2026-12-28: drivers are set to 3200 pulses/rev, not 6400
+> Per Kurt, only SW3 and SW5 are ON: 1/16 microstep (3200 pulses/rev) at 3 A. With the 20-tooth GT2 pulley that is **80 steps/mm**. The 6400 pulses/rev and 160 steps/mm figures from 2026-08-03 no longer match the drivers.
 
 > [!note] Confirmed settings (2026-08-03 bench test)
 > Tested at 32 microsteps / 6400 pulses per revolution. Motor runs smoothly at 3A. These are the actual confirmed settings — update if changed during gantry integration.
@@ -59,8 +62,8 @@ status: active
 | Driver | Axis | Suggested pins (PUL+ / DIR+ / ENA+) | Status |
 |---|---|---|---|
 | TB6600 #1 | X-left | 3 / 4 / 5 | ✅ Bench tested |
-| TB6600 #2 | X-right (mirrored) | 6 / 7 / 8 | Procured, unwired |
-| TB6600 #3 | Y | 9 / 10 / 11 | ❌ Not procured |
+| TB6600 #2 | X-right (mirrored) | 6 / 7 / 8 | Procured, unwired, not bench tested |
+| TB6600 #3 | Y | 9 / 10 / 11 | Procured (2026-10-02), unwired, not bench tested |
 | Relay | Pump/solenoid | 12 | Pending |
 
 > [!danger] Both X drivers must receive the **same** STEP stream
@@ -81,7 +84,7 @@ status: active
 ```
 [24V 30A PSU, terminal pair 1] ──+── TB6600 #1 (X-left)  VCC/GND ──> NEMA23 X-left
                                  └── TB6600 #2 (X-right) VCC/GND ──> NEMA23 X-right   (same pair, parallel — not series)
-[24V 30A PSU, terminal pair 2] ───── TB6600 #3 (Y)       VCC/GND ──> NEMA23 Y   [not procured]
+[24V 30A PSU, terminal pair 2] ───── TB6600 #3 (Y)       VCC/GND ──> NEMA23 Y   [procured, unwired]
 [24V 30A PSU, terminal pair 3] ───── Relay ──> Pump/Solenoid (spray subsystem)
 [Laptop USB] ─────> Arduino Mega 2560 (5V logic, USB-B)
 Common GND: PSU 0V <─────────────> Arduino GND (signal ground)
@@ -112,7 +115,7 @@ Common GND: PSU 0V <─────────────> Arduino GND (signal
 ```
 PSU 24V+ ─┬─> TB6600 #1 VCC  ──> NEMA23 (X-left)
            ├─> TB6600 #2 VCC  ──> NEMA23 (X-right, mirrored)
-           └─> TB6600 #3 VCC  ──> NEMA23 (Y)          [not procured]
+           └─> TB6600 #3 VCC  ──> NEMA23 (Y)          [procured, unwired]
 PSU GND   ─┬─> TB6600 #1 GND
             ├─> TB6600 #2 GND
             ├─> TB6600 #3 GND

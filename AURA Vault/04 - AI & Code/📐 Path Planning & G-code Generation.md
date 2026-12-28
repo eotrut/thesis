@@ -1,7 +1,7 @@
 ---
 tags: [ai, path-planning, gcode, coordinate-mapping]
 created: 2026-03-29
-updated: 2026-08-03
+updated: 2026-10-01
 status: implemented
 ---
 # 📐 Path Planning & G-code Generation
@@ -22,6 +22,9 @@ status: implemented
 > 2. **Replace the emitter** — output custom commands directly from this stage. Fewer moving parts, but discards working tested code.
 >
 > Tracked in [[🖥️ Serial Communication Protocol]] and [[📋 Master Task Tracker]] Phase 2. Everything else in this note — raster geometry, obstacle subtraction, envelope clipping — is unaffected either way, since all of it operates on mm coordinates before serialization.
+
+> [!warning] What the emitter actually outputs vs. the example below (verified 2026-10-01)
+> `events_to_gcode()` emits only `G0` / `G1` / `M3` / `M5` — **no `G28` homing, no `G21`/`G90` preamble, no `F` feed rate**. The "G-code Output Example" further down shows `G28` and `F` and is the *intended* shape, not current output. Also: wall space is **top-left origin, +y down** (`backend/coordinate_mapping.py` docstring); the conversion to the machine's origin/Y direction is deliberately left to the firmware/controller and is **not done anywhere yet** — decide it together with homing once the rails exist. Provisional values still in play: 50 mm travel margin (unmeasured), 25 mm nozzle width (placeholder), default `uncalibrated_scale` calibration. Full readiness list: [[🧭 Prototype Defense Readiness]].
 
 ## Input
 A **segmentation mask** (binary image; paintable regions = white) — in practice, the normalized 0–1 polygon already returned per-detection by `/api/segment`.
@@ -71,7 +74,7 @@ M5
 > [!success] As built
 > Clipping happens on the **geometry**, once, before any scan row is generated — `paintable.intersection(box(...))` after obstacle subtraction. Clipping already-generated events instead would mean splitting spans and re-deriving row counts and lengths from the leftovers.
 >
-> Config: `AURA_TRAVEL_X_MM` (1371.6) · `AURA_TRAVEL_Y_MM` (2743.2) · `AURA_TRAVEL_MARGIN_MM` (50, **provisional** — never measured on the frame).
+> Config: `AURA_TRAVEL_X_MM` (900, chosen 2026-12-28) · `AURA_TRAVEL_Y_MM` (2489.2, rail length) · `AURA_TRAVEL_MARGIN_MM` (50, **provisional** — never measured on the frame).
 >
 > `/api/toolpath` returns `was_clipped`, `clipped_area_mm2`, `clipped_pct`, `travel_envelope_mm`, `travel_margin_mm`. `paintable_area_mm2` and `bounds_mm` are both **post-clip**. The Toolpath tab shows a banner when clipped; the test script prints the figures and draws the reach boundary on the plot.
 >

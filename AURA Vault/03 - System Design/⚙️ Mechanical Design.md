@@ -18,7 +18,7 @@ The gantry is a **Cartesian XY** frame: a horizontal X-axis carries a vertical Y
 > The earlier design mirrored the two X motors on a RAMPS shield. **RAMPS is not in the build** — the Arduino Mega drives the TB6600s directly ([[🔌 Electronics & Wiring]]) — so nothing mirrors the step signal in hardware any more. The Arduino sketch must pulse both X drivers from a single step routine and treat them as one axis. If they are ever driven as two independent axes, R-02 is unmitigated and the dual-motor scheme buys nothing.
 
 > [!note] Procurement status
-> 2 of the 3 NEMA 23 motors are procured, **both allocated to X**. The Y motor is outstanding and is planned as a borrowed/spare unit for initial testing — see [[💰 Budget Tracker]] and [[🔌 Electronics & Wiring]].
+> All 3 NEMA 23 motors are procured (confirmed by Kurt 2026-10-02): two allocated to X, one to Y. See [[💰 Budget Tracker]] and [[🔌 Electronics & Wiring]].
 
 ## Frame Material — 2040 Aluminum V-Slot Extrusion
 | Property | Rationale |
@@ -35,6 +35,9 @@ Debate was single V-slot rail (center, bottom axis) vs. two rails (one on each s
 The Y carriage rides on a **linear rail + carriage** (or V-Slot wheels for budget) and is driven by a single **GT2 belt** from the Y NEMA 23. It holds the spray head at a fixed **Z standoff (~150mm)** from the wall — there is no active Z axis in the prototype.
 
 ## Belt Drive & Steps-per-mm
+
+> [!important] 2026-12-28: drivers are set to 3200 pulses/rev, not 6400
+> Per Kurt, only SW3 and SW5 are ON: 1/16 microstep (3200 pulses/rev) at 3 A. With the 20-tooth GT2 pulley that is **80 steps/mm**. The 6400 pulses/rev and 160 steps/mm figures from 2026-08-03 no longer match the drivers.
 
 > [!important] Superseded by the 2026-08-03 bench test — microstepping is **1/32**, not 1/8
 > The TB6600 was bench tested at **32 microsteps / 6400 pulses per revolution** at 3 A ([[🔌 Electronics & Wiring]]). That is the confirmed hardware setting, so the 40 steps/mm figure below is **wrong by a factor of 4**. Anything quoting 40 steps/mm — including [[📝 Chapter 3 - Methodology]] — needs the corrected value.
@@ -60,14 +63,19 @@ steps_per_mm = (motor_steps_per_rev * microstep) / (pulley_teeth * belt_pitch)
 ## Travel Range — Locked (2026-08-03)
 | Axis | Rail length | mm | Notes |
 |---|---|---|---|
-| X (horizontal) | 4.5 ft | 1371.6 mm | full wall width covered by **repositioning the gantry**, not a longer rail |
-| Y (vertical) | 9 ft | 2743.2 mm | |
+| X (horizontal) | 4.5 ft → **3.75 ft after cut (2026-11-22)** | 1371.6 → **~1143 mm** | full wall width covered by **repositioning the gantry**, not a longer rail |
+| Y (vertical) | 9 ft → **8 ft 2 in after cut (2026-11-22)** | 2743.2 → **~2489 mm** | |
 | Z | fixed ~150 mm standoff | | no active Z |
 
-> [!info] Multi-position painting is the plan, not a fallback
-> The frame's X-axis is intentionally shorter than most wall widths. For any wall wider than 4.5 ft, the gantry is physically slid over and re-calibrated (new corner markers) to paint the next section — each `/api/toolpath` run covers exactly one gantry position. This is why **envelope clipping** (clip the toolpath to what this position can actually reach, report the leftover area) is the correct software behavior rather than an edge case — see [[📐 Path Planning & G-code Generation]] § Envelope Clipping.
+> [!warning] Rail lengths revised 2026-11-22 (design change after build)
+> **X cut by 9 in** (belt too short for smooth travel; cutting is cheaper and faster than a new belt, and the wheeled base platform lets the gantry be repositioned, so X length matters less). **Y cut by 10 in** (9 ft column hit the ceiling on the platform; bracket may not support a 9 ft column). The table above shows old → new. The software envelope constants now read 1143.0 × 2489.2 mm in `backend/toolpath_generator.py` (staged, not committed as of 2026-12-28); real stroke still to be measured. The 4.5 ft × 9 ft marker rectangle in `samples/wall_measurements.md` is a wall reference for the homography and is unchanged. Details in [[🔧 Assembly Log]] (2026-11-22).
 
-> The actual reachable envelope for toolpath clipping is the rail length **minus a safety margin** for homing/limit-switch clearance (placeholder: 50 mm per end until measured on the built frame) — not the full 1371.6 × 2743.2 mm rail length.
+> [!info] Multi-position painting is the plan, not a fallback
+> The frame's X-axis is intentionally shorter than most wall widths. For any wall wider than the X travel, the gantry is physically slid over and re-calibrated (new corner markers) to paint the next section — each `/api/toolpath` run covers exactly one gantry position. This is why **envelope clipping** (clip the toolpath to what this position can actually reach, report the leftover area) is the correct software behavior rather than an edge case — see [[📐 Path Planning & G-code Generation]] § Envelope Clipping.
+
+> The actual reachable envelope for toolpath clipping is the rail length **minus a safety margin** for homing/limit-switch clearance (placeholder: 50 mm per end until measured on the built frame) — not the full 1143.0 × 2489.2 mm rail length.
+>
+> 2026-12-28: Kurt chose **900 mm** as the X travel limit (run unloaded, 0 = start marks). `TRAVEL_X_MM` in `backend/toolpath_generator.py` changed from 1143.0 to 900.0 (not committed); with the 50 mm margin the paintable width is 800 mm. Free stroke not measured.
 
 ## Carriage & Spray Head Mounting
 A printed/bracketed mount fixes the nozzle to the Y carriage, aimed perpendicular to the wall at the ~150mm standoff. Tubing to the pump/reservoir is routed with a small drag chain or zip-tie loops to avoid snagging during motion.

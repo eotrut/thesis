@@ -32,7 +32,7 @@ for a spray end-effector on a 2-axis gantry:
 Reach, and why clipping is not an error path
 -------------------------------------------
 The paintable geometry is clipped to the gantry's travel envelope before any
-row is generated. The X rail is 4.5 ft — deliberately shorter than most walls —
+row is generated. The X rail is 3.75 ft — deliberately shorter than most walls —
 so covering a full wall is a multi-position workflow: paint what this position
 reaches, slide the gantry over, re-calibrate, paint the next section. "The mask
 extends past what I can reach" is therefore the normal case, not a failure, and
@@ -119,18 +119,24 @@ STEP_OVER_MM = NOZZLE_WIDTH_MM * (1.0 - SPRAY_OVERLAP)
 # can physically move (they can be placed slightly off, or deliberately mark a
 # smaller test area). Clipping has to bound against the hardware.
 #
-# X is intentionally shorter than most walls: 4.5 ft of rail against a wall that
-# is usually wider. Full coverage is a MULTI-POSITION workflow — paint what this
-# position reaches, slide the gantry over, re-calibrate, paint the next section.
+# X is intentionally shorter than most walls: 3.75 ft of rail against a wall that
+# is usually wider. The rails were cut after the build (X from 4.5 ft so the GT2
+# belt runs smoothly, Y from 9 ft so the column clears the ceiling); the base now
+# has wheels, so repositioning along the wall is the expected workflow.
+# Full coverage is a MULTI-POSITION workflow — paint what this position reaches,
+# slide the gantry over, re-calibrate, paint the next section.
 # That is why geometry outside the envelope is clipped and reported rather than
 # treated as an error; on most real walls it is the normal case.
 # --------------------------------------------------------------------------- #
 
-TRAVEL_X_MM = float(os.environ.get("AURA_TRAVEL_X_MM", "1371.6"))   # 4.5 ft rail
-TRAVEL_Y_MM = float(os.environ.get("AURA_TRAVEL_Y_MM", "2743.2"))   # 9 ft rail
+# X: 900 mm is the limit chosen 2026-12-28, run unloaded on the frame (0 = start marks).
+# Y is still rail LENGTH, not measured carriage travel — the real stroke is shorter (carriage
+# body, end stops); re-measure once the Y axis is mounted.
+TRAVEL_X_MM = float(os.environ.get("AURA_TRAVEL_X_MM", "900.0"))    # usable X travel from the start marks
+TRAVEL_Y_MM = float(os.environ.get("AURA_TRAVEL_Y_MM", "2489.2"))   # 8 ft 2 in (98 in) rail
 
-# PROVISIONAL — homing / limit-switch clearance kept clear at each end. The
-# frame is not built, so this has never been measured; 50 mm is a placeholder.
+# PROVISIONAL — homing / limit-switch clearance kept clear at each end. Still
+# never measured on the built frame (Y axis not mounted yet); 50 mm is a placeholder.
 # Measure the real clearance once the limit switches are installed and set
 # AURA_TRAVEL_MARGIN_MM from it before any live run.
 TRAVEL_MARGIN_MM = float(os.environ.get("AURA_TRAVEL_MARGIN_MM", "50"))

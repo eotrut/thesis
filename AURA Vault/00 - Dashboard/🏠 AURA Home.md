@@ -1,7 +1,7 @@
 ---
 tags: [dashboard, moc, aura]
 created: 2026-03-29
-updated: 2026-08-05
+updated: 2026-12-28
 status: active
 ---
 # 🏠 AURA — Home
@@ -21,16 +21,16 @@ status: active
 
 | Field | Value |
 |---|---|
-| **Current Phase** | Phase 2 — Gantry Build (awaiting remaining parts) + Continued Dataset Expansion |
-| **AI Status** | ✅ 300-image fine-tune done — mAP@0.50 **0.780**, precision **0.845**, recall **0.729**; expanding toward 1,000 |
-| **Software Status** | ✅ Model deployed behind local Flask API (~100 ms/frame on RTX 3050); website running on live inference — see [[🔌 Backend API & Web Integration]] |
-| **Hardware Status** | ✅ All parts procured; dual V-slot bottom rail locked — assembly begins once all parts have arrived |
-| **Open Decision** | None currently open — see decision list for 2026-08-05 additions |
-| **Next Milestone** | All parts arrive → begin gantry frame assembly |
+| **Current Phase** | Phase 2 — Gantry Build. Dual-X sync test passed with no load (2026-12-28); adding X limit switches. Y rail not yet placed. Firmware and serial bridge not started |
+| **AI Status** | ✅ 1,000-image retrain done (2026-10-03) — mAP@0.50 **0.665**, precision **0.773**, recall **0.586** on a 101-image test set; the 300-image model scores 0.454 / 0.691 / 0.428 on those same images. The earlier 0.780 was a different 29-image test set — don't compare across test sets. Details: [[🔮 Segmentation Model]] |
+| **Software Status** | ✅ Model behind local Flask API; desktop app delivered (2026-10, [[📋 Master Task Tracker]] Phase 7). ❌ `serial_ctrl.py` and the G-code bridge not built (as of 2026-12-13) |
+| **Hardware Status** | 🔧 Wheels on base; X rails cut to 3.75 ft (~1143 mm), Y rail to 8 ft 2 in (~2489 mm). Dual-X motors reported in sync 2026-11-22; sync test of both X rails passed with no load 2026-12-28. Y rail not yet placed (2026-12-28). Sprayer procured, untested. No limit switches yet; X switches planned 2026-12-28. See [[🔧 Assembly Log]] |
+| **Open Decision** | **G-code → custom-command bridge** (translate in `serial_ctrl.py` — recommended — vs. replace the emitter); blocks firmware. See [[🧭 Prototype Defense Readiness]] |
+| **Next Milestone** | X limit switches → serial controller + G-code bridge |
 | **Budget Cap** | PHP 35,000 |
 | **Budget Committed** | ~PHP 6,300 (pre-build) — update after hardware purchases confirmed |
 | **Budget Remaining** | ~PHP 28,700 |
-| **Defense Target** | November–December 2026 |
+| **Defense Target** | Final defense January 2027 |
 | **Lead Researcher** | Manabat, Kurt Robyn A. |
 
 ---
@@ -48,7 +48,21 @@ status: active
 
 ---
 
-## 🎯 Today's Focus (2026-08-04)
+## 🎯 Today's Focus (2026-12-28)
+
+- [x] Sync test of both X rails — passed with no load 2026-12-28; repeat with Y mounted ([[🧪 Calibration & Testing Log]] §6)
+- [x] X travel limit set to 900 mm (free stroke not measured)
+- [ ] Add limit switches on X
+- [ ] Still open: G-code bridge decision + `backend/serial_ctrl.py`
+
+### Earlier (2026-10-01)
+
+- [x] Software sanity check for the prototype-defense demo recording — all 3 test scripts pass, server + 6 pages + 4 API endpoints verified. Full findings and integration gaps: [[🧭 Prototype Defense Readiness]]
+- [x] Frame assembly (X / floor rails) logged — [[🔧 Assembly Log]]
+- [ ] Record the website demo video (use real room photos, not `test_result_*.jpg`)
+- [ ] Decide the G-code bridge, then build `serial_ctrl.py` against a fake serial port (no hardware needed)
+
+### Earlier (2026-08-04)
 
 - [x] 300-image fine-tune complete with recorded metrics (mAP@0.50 0.780) — [[🔮 Segmentation Model]]
 - [x] Model deployed behind local Flask API; all website pages on live inference — [[🔌 Backend API & Web Integration]]
@@ -68,13 +82,13 @@ status: active
 > [!danger] Critical Risks (see [[⚠️ Risk Register]])
 > 1. **Spray timing / dripping** — synchronizing solenoid firing with gantry position is the hardest calibration problem; overspray and drip can ruin every output test.
 > 2. **Gantry racking** — if the two X-axis NEMA 23 motors lose sync, the frame skews and positional accuracy collapses.
-> 3. **Dataset size** — currently 300 images (mAP@0.50 0.780, recall 0.729); 1,000 target needed for robust fine-tune. Recall is the weak metric — the model misses wall area on novel walls, which more data should lift.
+> 3. **Segmentation recall** — the 1,000-image retrain scores mAP@0.50 0.665 (target 0.70), recall 0.586 on a 101-image test set; the model still misses wall area.
 
 ---
 
 ## 🔒 Key Decisions Made
 
-1. **Dual X-axis NEMA 23 motors** to prevent gantry racking; single motor on Y-axis. *(Reaffirmed 2026-08-04.* 2 of 3 motors procured, **both for X**; the Y motor is outstanding and planned as a borrowed/spare unit. Lockstep is now enforced in firmware, not by a shield — see #3.*)*
+1. **Dual X-axis NEMA 23 motors** to prevent gantry racking; single motor on Y-axis. *(Reaffirmed 2026-08-04.* All 3 motors and drivers now procured (2026-10-02); two are for X, one for Y. Lockstep is now enforced in firmware, not by a shield — see #3.*)*
 2. **TB6600 drivers over A4988** — NEMA 23 draws up to ~4.5A, far beyond A4988's limit.
 3. **Arduino Mega 2560 wired directly to the TB6600 drivers** *(corrected 2026-08-03 — RAMPS 1.4 is NOT in the build)*. The 24V/30A PSU feeds the drivers; the Mega carries STEP/DIR/ENABLE and endstops. **Consequence:** nothing mirrors the dual-X step signal in hardware any more, so the firmware must drive both X motors as one axis or decision #1 buys nothing. See [[🔌 Electronics & Wiring]].
 4. **Laptop (RTX 3050) does all AI inference**; Arduino only executes motion + spray commands over USB serial (pyserial, 115200 baud). **Custom command set** (`MOVE`, `SPRAY ON/OFF`, `HOME`) — *not* GRBL/G-code, corrected 2026-08-03. Without Marlin or GRBL underneath there is no parser to inherit, so G-code would have to be written from scratch. `backend/toolpath_generator.py` still emits G-code and the bridge is an **open decision** — see [[🖥️ Serial Communication Protocol]].

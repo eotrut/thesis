@@ -22,7 +22,7 @@ status: active
 | **May 2026** | Procurement wave 1 (frame, motors, drivers, controller) | All long-lead parts ordered | ✅ |
 | **Jun 2026** | *(originally: mechanical assembly)* — slipped, see Aug | — | ✅ |
 | **Jul 2026** | Segmentation model fine-tuned (Kaggle T4) and deployed behind local Flask API; color-recommendation module (K-means + LCh harmony) built and integrated | mAP@0.50 0.780 segmentation model live; color module working | ✅ |
-| **Aug 2026** | Dataset expansion toward 1,000 images; post-defense software enhancements (demographic color bias, reference blending, mask-correction/smart-select UI); homography + raster toolpath generator built; gantry X-axis assembled + wired, Y-axis assembly begins | X-axis rail assembled and wired | ✅ |
+| **Aug 2026** | Dataset expansion toward 1,000 images; post-defense software enhancements (demographic color bias, reference blending, mask-correction/smart-select UI); homography + raster toolpath generator built; gantry frame assembly begins (X / floor rails started 2026-10-01 — slipped from plan; Y-axis not started) | X-axis rail assembled and wired | ✅ |
 | **Sep 2026** | Finish gantry Y-axis assembly + homing calibration; homography validated against real wall photos | Fully assembled, wired XY gantry frame with working homing | ✅ |
 | **Oct 2026** | Gantry firmware (dual-X lockstep) + motion-accuracy testing; spray control; full system integration; first live paint tests; color-module evaluator testing — **heaviest month, see risk flag above** | First successful painted design | ✅ |
 | **Nov 2026** | Evaluation/metrics collection begins across all criteria | Initial performance-evaluation dataset compiled | ✅ |
@@ -56,3 +56,9 @@ status: active
 
 ## Critical Path Narrative
 The critical path runs: **procurement → mechanical assembly → firmware → motion accuracy → integration → paint tests → results**. The AI/software side (segmentation, color recommendation, homography/toolpath code) is *not* on the critical path — it was already built July–August — but its **real-world validation** (homography, color-module evaluator testing) is gated on the `samples/` real-wall-photo shoot, still pending. Mechanical assembly has now slipped in every draft of this timeline (originally Jun/Jul, then Aug, now Aug–Sep) — that pattern is the strongest signal in this whole document that the plan should keep erring toward more slack on hardware, not less. October is currently the most loaded month in the plan (see warning above) and is the one most likely to need renegotiating if Kurt reviews progress again in September. See [[⚠️ Risk Register]] R-09 (shipping delays) and R-02 (racking).
+
+> [!note] 2026-11-22 update — updated work plan with Person-in-Charged column
+> Status on 2026-11-22: wheels on the base platform, sprayer procured (untested), dual-X motors running in sync, Y-axis not yet mounted. **Y rail cut 10 in, X rails cut 9 in** (see [[⚙️ Mechanical Design]] § Travel Range and [[🔧 Assembly Log]]). Serial controller and G-code bridge **still not done**. Remaining work re-baselined into Dec–Jan, so evaluation (originally Nov–Dec) now sits in Dec–Jan. Full table: `AURA_Updated_Work_Plan_2026-11-22.docx` in this folder. Assignments: Manabat = software, hardware, AI training; David + Usi = dataset; David = thesis paper; Usi = evaluation and build records; all three = final defense prep.
+
+> [!note] 2026-12-28 status
+> M2 (moving gantry, end Oct) and M4 (first paint, end Oct) have not been met: Y-axis being mounted (2026-12-13), no serial controller yet. Final defense stays January 2027.
