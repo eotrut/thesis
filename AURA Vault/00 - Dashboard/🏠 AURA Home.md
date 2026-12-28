@@ -54,7 +54,8 @@ status: active
 - [x] X travel limit set to 900 mm (free stroke not measured)
 - [ ] Add limit switches on X — waiting on parts (none in hand)
 - [x] G-code bridge decided and `backend/serial_ctrl.py` written (fake-Arduino tests pass)
-- [ ] Arduino sketch that accepts its commands
+- [x] Arduino sketch that accepts its commands (tested in simulation)
+- [ ] First run of it on the real rails
 
 ### Earlier (2026-10-01)
 

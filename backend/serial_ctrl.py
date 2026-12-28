@@ -12,8 +12,8 @@ and answers each with "ok" (or "error..."). This file translates and sends.
 
 FILE is a text file of G-code lines, or a saved /api/toolpath JSON reply.
 
-The Arduino sketch for these commands is NOT written yet. x_sync_jog.ino does
-not understand them, and this program refuses to send to it.
+The Arduino side is tools/aura_motion/aura_motion.ino. x_sync_jog.ino does
+not understand these commands, and this program refuses to send to it.
 """
 import argparse
 import json
