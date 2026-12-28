@@ -23,7 +23,7 @@ status: synced-with-manuscript
 > | `calibration.py` | `backend/coordinate_mapping.py` | Homography + uncalibrated fallback |
 > | `path_planner.py` | `backend/toolpath_generator.py` | Raster planning, obstacle subtraction, envelope clipping |
 > | `color_rec.py` | `backend/color_recommender.py` | See [[🎨 Color Recommendation Module]] |
-> | `serial_ctrl.py` | *not built* | Phase 2 — [[🖥️ Serial Communication Protocol]] |
+> | `serial_ctrl.py` | `backend/serial_ctrl.py` | Built 2026-12-28; first run on X rails — [[🖥️ Serial Communication Protocol]] |
 > | `evaluate.py` | *not built* | Metrics collected ad hoc; `backend/tools/test_toolpath.py` covers the toolpath stage only |
 
 ## Python Pipeline (as built) — updated
@@ -60,14 +60,14 @@ Converts each calibrated region mask to a raster (boustrophedon) coordinate list
 ### Module 5 — Color Recommendation (planned `color_rec.py` → built as `backend/color_recommender.py`)
 Applies color-harmony rules (complementary/analogous/triadic/split-complementary) to dominant colors extracted from the room photo, optionally augmented with a deep-learning palette recommender consistent with the literature (Yuan et al., 2021; Wu et al., 2023). Harmony angles are computed in **CIE LCh(ab)**, not HSV, and output is constrained to an interior-paint L\*/C\* band. Since 2026-08-08 two optional inputs adjust the shared seed *before* harmony generation: a **second reference image** (blended 70/30, reference-dominant) and a **"for whom" demographic category** (evidence-based L\*/C\*/hue bias). Details in [[🎨 Color Recommendation Module]].
 
-### Module 6 — Serial Controller (`serial_ctrl.py` — **not built**, Phase 2)
-`pyserial` custom command queue at 115200 baud: send one command (`MOVE X Y` / `SPRAY ON` / `SPRAY OFF` / `HOME`), block for `ok` response, timeout/retry once, halt + spray-off on second failure. **Not standard G-code** — Arduino runs a custom sketch that parses these commands and drives the TB6600 drivers directly. Details in [[🖥️ Serial Communication Protocol]].
+### Module 6 — Serial Controller (`serial_ctrl.py` — built 2026-12-28, Phase 2)
+`pyserial` custom command queue at 115200 baud: send one command (`MOVE X Y` / `SPRAY ON` / `SPRAY OFF` / `HOME`), block for `ok` response, halt + spray-off on timeout or error (no resend). **Not standard G-code** — Arduino runs a custom sketch that parses these commands and drives the TB6600 drivers directly. Details in [[🖥️ Serial Communication Protocol]].
 
 ## Module Architecture Diagram (ASCII)
 ```
  app.py ──> model_loader.py (YOLOv8) ──> coordinate_mapping.py ──> toolpath_generator.py ──╮
    │                                                                                      │
-   │                                                                      [serial_ctrl.py] │  NOT BUILT
+   │                                                                      [serial_ctrl.py] │  built
    │                                                                              ╰──> [Arduino]
    └──────────────────────> color_recommender.py ──────────────────────────────────╯  (palette)
                                      │

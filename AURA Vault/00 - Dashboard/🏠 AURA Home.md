@@ -24,7 +24,7 @@ status: active
 | **Current Phase** | Phase 2 — Gantry Build. Dual-X sync passed with no load; laptop-to-motors path ran on X (2026-12-28). Y rail not yet placed |
 | **AI Status** | ✅ 1,000-image retrain done (2026-10-03) — mAP@0.50 **0.665**, precision **0.773**, recall **0.586** on a 101-image test set; the 300-image model scores 0.454 / 0.691 / 0.428 on those same images. The earlier 0.780 was a different 29-image test set — don't compare across test sets. Details: [[🔮 Segmentation Model]] |
 | **Software Status** | ✅ Model behind local Flask API; desktop app delivered (2026-10, [[📋 Master Task Tracker]] Phase 7). `serial_ctrl.py` + `aura_motion.ino` ran the sample stripes on the X rails (2026-12-28) |
-| **Hardware Status** | 🔧 Wheels on base; X rails cut to 3.75 ft (~1143 mm), Y rail to 8 ft 2 in (~2489 mm). Dual-X motors reported in sync 2026-11-22; sync test of both X rails passed with no load 2026-12-28. Y rail not yet placed (2026-12-28). Sprayer procured, untested. No limit switches yet; X switches planned 2026-12-28. See [[🔧 Assembly Log]] |
+| **Hardware Status** | 🔧 Wheels on base; X rails cut to 3.75 ft (~1143 mm), Y rail to 8 ft 2 in (~2489 mm). Dual-X motors reported in sync 2026-11-22; sync test of both X rails passed with no load 2026-12-28. Y rail not yet placed (2026-12-28). Sprayer procured, untested. No limit switches yet; X switches to be bought. See [[🔧 Assembly Log]] |
 | **Open Decision** | None on the bridge: G-code is translated in `serial_ctrl.py` (decided 2026-12-28). See [[🖥️ Serial Communication Protocol]] |
 | **Next Milestone** | X limit switches (to be bought) → sprayer test → Y axis |
 | **Budget Cap** | PHP 35,000 |

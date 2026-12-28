@@ -62,3 +62,4 @@ The critical path runs: **procurement → mechanical assembly → firmware → m
 
 > [!note] 2026-12-28 status
 > M2 (moving gantry, end Oct) and M4 (first paint, end Oct) have not been met: Y-axis being mounted (2026-12-13), no serial controller yet. Final defense stays January 2027.
+> 2026-12-28: serial controller written and run once on the X rails; Y rail not yet placed, so M2 and M4 are still open.

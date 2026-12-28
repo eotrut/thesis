@@ -28,7 +28,7 @@ status: active
 - [x] Purchase spray nozzle / airbrush mechanism — **paint sprayer procured (confirmed 2026-11-22), not yet tested or mounted**
 - [ ] Purchase pump and solenoid valve (tentative)
 - [x] Assemble X-axis base rail — **done per Kurt 2026-11-22**; X rails cut by 9 in (belt too short), wheels fitted to the base platform; not yet photographed, see [[🔧 Assembly Log]]
-- [ ] Assemble Y-axis vertical column — **rail cut by 10 in (9 ft → 8 ft 2 in) on 2026-11-22; not yet mounted; check bracket support** (being mounted as of 2026-12-13)
+- [ ] Assemble Y-axis vertical column — **rail cut by 10 in (9 ft → 8 ft 2 in) on 2026-11-22; not yet mounted; check bracket support** (being mounted as of 2026-12-13; not yet placed as of 2026-12-28)
 - [x] Wire motors to drivers
 - [x] Wire drivers directly to Arduino Mega (no RAMPS) — X-left on pins 3/4/5 bench tested 2026-08-03; X-right and Y pending
 - [x] Test motor movement (no load) — single motor bench tested 2026-08-03 at 3A, 1/32 microstepping, ENA confirmed active-low
