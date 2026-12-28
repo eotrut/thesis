@@ -20,3 +20,5 @@ Nothing the laptop plans can reach the motors without it, so system integration,
 - 2026-11-22: not done.
 
 - 2026-12-13: still not built.
+
+- 2026-12-28: bridge decided (translate in `serial_ctrl.py`). `backend/serial_ctrl.py` written and tested against a fake Arduino. Still open: Arduino sketch for `MOVE`/`SPRAY`, and a first run on hardware.

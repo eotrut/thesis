@@ -167,6 +167,8 @@ status: active
 
 **Decision:** X travel limit = **900 mm** (toolpath default changed). Free stroke not measured. Y rail not yet placed.
 
-**Next, today (2026-12-28):** add limit switches on X.
+**Later the same day:** no limit switches in hand (to be bought), so work moved to the serial controller. `backend/serial_ctrl.py` translates the toolpath G-code into `MOVE`/`SPRAY` commands; tested against a fake Arduino only. Details: [[🖥️ Serial Communication Protocol]]. Arduino taken apart afterwards, per Kurt.
+
+**Next:** Arduino sketch for those commands; X limit switches once bought.
 
 **Later:** test the sprayer on its own; check camera-to-wall measurements against a tape-measured panel; repeat sync test with the Y axis mounted.

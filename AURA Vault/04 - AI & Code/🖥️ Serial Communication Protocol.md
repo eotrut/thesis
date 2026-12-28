@@ -20,6 +20,20 @@ status: active
 >
 > Decide before firmware work starts — it determines what the Arduino sketch has to parse. See [[📐 Path Planning & G-code Generation]].
 
+> [!success] Decided and built 2026-12-28: translate in `backend/serial_ctrl.py`
+> The G-code emitter stays; `serial_ctrl.py` converts to `MOVE` / `SPRAY` / `HOME`. Tested against a fake Arduino (`backend/tools/test_serial_ctrl.py`), **not yet on hardware**: no Arduino sketch speaks this protocol yet.
+>
+> What the firmware must do:
+> - Print `ok` once at boot, and after every command.
+> - Accept `STOP` in the middle of a move, and close the spray.
+> - Treat where it powers up as X0 Y0 (pencil marks, until limit switches are fitted).
+> - Choose its own speed: `MOVE` carries no feed rate (faster when spray is off is possible).
+> - Handle the speed-up/slow-down run-up itself; the laptop sends one move at a time, so it cannot.
+>
+> **Differs from the design below:** there is no automatic resend after a timeout (a late `ok` would be credited to the wrong command). The run stops and sends `STOP`, `SPRAY OFF`.
+>
+> Usage: `python backend/serial_ctrl.py FILE` prints the commands (dry run); add `--port COM3` to send. `--flip-x` if the start marks are on the wall's right. Y is flipped by default (wall +y is down).
+
 ## Link Parameters
 - **Baud rate:** 115200 (8N1). High enough to stream moves without motion starvation.
 - **Transport:** USB serial (Arduino Mega USB-B → laptop).

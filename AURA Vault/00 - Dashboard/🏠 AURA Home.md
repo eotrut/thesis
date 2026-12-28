@@ -21,12 +21,12 @@ status: active
 
 | Field | Value |
 |---|---|
-| **Current Phase** | Phase 2 — Gantry Build. Dual-X sync test passed with no load (2026-12-28); adding X limit switches. Y rail not yet placed. Firmware and serial bridge not started |
+| **Current Phase** | Phase 2 — Gantry Build. Dual-X sync test passed with no load; serial controller written, firmware for it not yet (2026-12-28). Y rail not yet placed |
 | **AI Status** | ✅ 1,000-image retrain done (2026-10-03) — mAP@0.50 **0.665**, precision **0.773**, recall **0.586** on a 101-image test set; the 300-image model scores 0.454 / 0.691 / 0.428 on those same images. The earlier 0.780 was a different 29-image test set — don't compare across test sets. Details: [[🔮 Segmentation Model]] |
-| **Software Status** | ✅ Model behind local Flask API; desktop app delivered (2026-10, [[📋 Master Task Tracker]] Phase 7). ❌ `serial_ctrl.py` and the G-code bridge not built (as of 2026-12-13) |
+| **Software Status** | ✅ Model behind local Flask API; desktop app delivered (2026-10, [[📋 Master Task Tracker]] Phase 7). `serial_ctrl.py` written and tested against a fake Arduino (2026-12-28), not yet on hardware |
 | **Hardware Status** | 🔧 Wheels on base; X rails cut to 3.75 ft (~1143 mm), Y rail to 8 ft 2 in (~2489 mm). Dual-X motors reported in sync 2026-11-22; sync test of both X rails passed with no load 2026-12-28. Y rail not yet placed (2026-12-28). Sprayer procured, untested. No limit switches yet; X switches planned 2026-12-28. See [[🔧 Assembly Log]] |
-| **Open Decision** | **G-code → custom-command bridge** (translate in `serial_ctrl.py` — recommended — vs. replace the emitter); blocks firmware. See [[🧭 Prototype Defense Readiness]] |
-| **Next Milestone** | X limit switches → serial controller + G-code bridge |
+| **Open Decision** | None on the bridge: G-code is translated in `serial_ctrl.py` (decided 2026-12-28). See [[🖥️ Serial Communication Protocol]] |
+| **Next Milestone** | Arduino sketch for `MOVE`/`SPRAY` → first run on hardware; X limit switches once bought |
 | **Budget Cap** | PHP 35,000 |
 | **Budget Committed** | ~PHP 6,300 (pre-build) — update after hardware purchases confirmed |
 | **Budget Remaining** | ~PHP 28,700 |
@@ -52,8 +52,9 @@ status: active
 
 - [x] Sync test of both X rails — passed with no load 2026-12-28; repeat with Y mounted ([[🧪 Calibration & Testing Log]] §6)
 - [x] X travel limit set to 900 mm (free stroke not measured)
-- [ ] Add limit switches on X
-- [ ] Still open: G-code bridge decision + `backend/serial_ctrl.py`
+- [ ] Add limit switches on X — waiting on parts (none in hand)
+- [x] G-code bridge decided and `backend/serial_ctrl.py` written (fake-Arduino tests pass)
+- [ ] Arduino sketch that accepts its commands
 
 ### Earlier (2026-10-01)
 
