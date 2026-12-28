@@ -171,7 +171,7 @@ status: active
 
 **Then:** [[aura_motion.ino]] written for those commands and tested in simulation.
 
-**First hardware run** (about 17:46): `sample_stripes.gcode` sent from the laptop over COM4; Kurt reports it looks about right. First time toolpath G-code has driven the motors.
+**First hardware run** (about 17:46): `sample_stripes.gcode` sent from the laptop over COM4; Kurt reports it looks about right. Both plates ended exactly on the pencil marks. First time toolpath G-code has driven the motors.
 
 **Next:** X limit switches once bought; test the sprayer on its own.
 
