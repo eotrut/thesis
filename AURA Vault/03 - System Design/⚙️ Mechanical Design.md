@@ -85,7 +85,7 @@ A printed/bracketed mount fixes the nozzle to the Y carriage, aimed perpendicula
 2. Mount the two X-axis motors + pulleys/idlers at each end.
 3. Install the X gantry beam and its carriages.
 4. Mount the Y-axis rail + carriage on the beam; install Y motor + belt.
-5. Install limit switches at X (both) and Y home corners.
+5. Install 4 limit switches: X start on both rails, Y bottom (home) and Y top.
 6. Mount the spray-head carriage and route tubing.
 7. Tension all belts evenly; verify frame square with a measurement diagonal.
 8. Proceed to wiring ([[🔌 Electronics & Wiring]]).

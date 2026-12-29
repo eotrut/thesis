@@ -173,6 +173,6 @@ status: active
 
 **First hardware run** (about 17:46): `sample_stripes.gcode` sent from the laptop over COM4; Kurt reports it looks about right. Both plates ended exactly on the pencil marks. First time toolpath G-code has driven the motors.
 
-**Next session:** buy 4 lever limit switches (none in hand); check whether the spray relay switches on HIGH or LOW before wiring it to pin 12; test the sprayer on its own; push the local commits to GitHub.
+**Next session:** buy 6 lever limit switches (4 to fit, 2 spare; raised from 4 on 2026-12-30; none in hand); check whether the spray relay switches on HIGH or LOW before wiring it to pin 12; test the sprayer on its own; push the local commits to GitHub.
 
 **Later:** check camera-to-wall measurements against a tape-measured panel; place the Y rail, then repeat the sync test with it mounted.

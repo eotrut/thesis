@@ -25,7 +25,7 @@ status: active
 | ~~RAMPS 1.4~~ | ~~interface shield~~ | ❌ Not in build |
 | PSU | 24V DC, 30A | ✅ Procured |
 | Relay module | 5V logic, drives pump + solenoid | Pending |
-| Limit switches ×4 | NO/NC to endstop pins | Pending |
+| Limit switches ×6 (4 fitted, 2 spare) | COM + NC to endstop pins | Pending |
 
 ## TB6600 DIP-Switch Configuration (per driver)
 
@@ -108,7 +108,9 @@ Common GND: PSU 0V <─────────────> Arduino GND (signal
 - **USB directly to the laptop.** Not connected to Arduino. Handled entirely by Python/OpenCV ([[🧠 AI & Software Design]]).
 
 ## Limit Switch Wiring
-- 4 switches → Arduino digital pins directly (with pull-ups enabled in firmware): X-min, X-max, Y-min, spare.
+- 4 switches → Arduino digital pins directly (with pull-ups enabled in firmware): X start on the top rail, X start on the bottom rail, Y bottom, Y top. 2 more are spares.
+- The far end of X has no switch; only the 900 mm limit in `aura_motion.ino` protects it.
+- `aura_motion.ino` does not read the switches yet (2026-12-30).
 - Wire NC (normally closed) for fail-safe triggering.
 
 ## Wiring Diagram (text) — updated
@@ -132,11 +134,11 @@ Arduino Mega (USB from laptop)
    Pin 10 ──> TB6600 #3 DIR+   (Y dir, TBD)
    Pin 11 ──> TB6600 #3 ENA+   (Y enable, TBD)
    Pin 12 ──> Relay ──> Pump/Solenoid
-   Endstop pins ──> limit switches (X-min, X-max, Y-min)
+   Endstop pins ──> limit switches (X start top, X start bottom, Y bottom, Y top)
 ```
 
 > [!note] Homing both X corners
-> R-02 mitigation calls for homing *both* X ends, so X-min and X-max are both required — they are not a redundant pair. A skew is detected when the two switches do not trigger within tolerance of each other.
+> R-02 mitigation calls for homing *both* X ends, so the top-rail and bottom-rail X start switches (previously labelled X-min and X-max) are both required — they are not a redundant pair. A skew is detected when the two switches do not trigger within tolerance of each other.
 
 ## Safety Considerations
 > [!danger] Before first power-on

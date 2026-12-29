@@ -25,22 +25,22 @@ status: active
 | 11 | Solenoid valve (12/24V) | 1 | 350 | 350 | — | Shopee PH | |
 | 12 | Tubing, fittings, reservoir | set | 450 | 450 | — | Hardware store | |
 | 13 | USB Camera (HD) | 1 | 800 | 800 | — | Lazada PH | ♻️ reuse webcam |
-| 14 | Limit switches | 4 | 60 | 240 | — | Shopee PH | |
+| 14 | Limit switches | 6 | 60 | 360 | — | Shopee PH | |
 | 15 | Power connectors, wiring, terminals | set | 500 | 500 | — | Deeco / hardware | |
 | 16 | Screws, brackets, nuts, T-nuts | set | 600 | 600 | — | Local hardware | |
 | 17 | Paint supplies (testing) | set | ~800 *(tentative)* | ~800 *(tentative)* | — | National Book Store / hardware | |
 | 18 | **Contingency (~10%)** | — | — | 2,500 | — | — | keep untouched |
-| | **ESTIMATED TOTAL** | | | **26,090** | **~3,640 spent** | | |
+| | **ESTIMATED TOTAL** | | | **26,210** | **~3,640 spent** | | |
 
 ## Running Totals
 
 | | PHP |
 |---|---|
 | Budget cap | 35,000 |
-| Estimated total spend | 26,090 |
+| Estimated total spend | 26,210 |
 | Committed / spent so far | ~6,300 (incl. partial extrusion) |
 | Remaining vs cap | ~28,700 |
-| Head-room vs estimate | ~8,910 |
+| Head-room vs estimate | ~8,790 |
 
 > [!danger] Most likely to blow the budget
 > - **Linear rails (item 7)** — genuine MGN rails are pricey. **Mitigation:** use V-Slot wheels riding directly in the 2040 extrusion for the prototype; save rails for one axis only if precision demands it.

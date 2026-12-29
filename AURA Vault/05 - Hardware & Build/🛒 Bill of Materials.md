@@ -22,14 +22,14 @@ status: active
 | Solenoid valve | 12/24V | 1 | 350 | 350 | Shopee PH | Mount near nozzle |
 | Tubing + fittings + reservoir | food-grade tube | set | 450 | 450 | Hardware store | Short runs |
 | USB Camera | 720p+/1080p | 1 | 800 | 800 | Lazada PH | ♻️ reuse webcam |
-| Limit switches | mechanical NO/NC | 4 | 60 | 240 | Shopee PH | X-min, X-max, Y-min, spare |
+| Limit switches | lever micro switch, COM/NO/NC | 6 | 60 | 360 | Shopee PH | X start on both rails, Y bottom, Y top + 2 spares |
 | Power connectors + wiring + terminals | 18–14 AWG | set | 500 | 500 | Deeco / hardware | |
 | Screws, brackets, T-nuts, fasteners | assorted | set | 600 | 600 | Local hardware | Buy loose by weight |
 | Paint supplies (testing) | water-based acrylic | set | ~800 *(tentative)* | ~800 *(tentative)* | NBS / hardware | Strain before use |
 | **Contingency (~10%)** | reserve | — | — | 2,500 | — | Do not pre-allocate |
-| | | | **TOTAL** | **26,090** | | **Under PHP 35,000 ✅** |
+| | | | **TOTAL** | **26,210** | | **Under PHP 35,000 ✅** |
 
-> [!tip] If tight: drop full MGN rails to V-wheels (−~3,000), reuse a webcam (−800), salvage a 24V PSU (−1,300). Buffer to spare: ~PHP 8,900 vs cap.
+> [!tip] If tight: drop full MGN rails to V-wheels (−~3,000), reuse a webcam (−800), salvage a 24V PSU (−1,300). Buffer to spare: ~PHP 8,800 vs cap.
 
 ## 🧭 Planned additions — panel recommendations (2026-08-08)
 
@@ -39,4 +39,4 @@ status: active
 | Locking swivel casters + leveling feet | rated for frame weight (TBD) | set | 1,200 | 1,200 | Lazada / hardware | Panel-recommended — see [[⚙️ Mechanical Design]] § Planned: Mobility |
 
 > [!note] Not yet in the TOTAL above
-> The two rows above (~₱1,450 combined estimate, see [[🎯 Post-Defense Recommendations & Action Items]]) aren't folded into the 26,090 total yet — caster load rating depends on the frame's actual assembled weight, not yet measured. Even fully added, this stays well under the ₱35,000 cap (~₱7,460 headroom instead of ~₱8,910).
+> The two rows above (~₱1,450 combined estimate, see [[🎯 Post-Defense Recommendations & Action Items]]) aren't folded into the 26,210 total yet — caster load rating depends on the frame's actual assembled weight, not yet measured. Even fully added, this stays well under the ₱35,000 cap (~₱7,340 headroom instead of ~₱8,910).

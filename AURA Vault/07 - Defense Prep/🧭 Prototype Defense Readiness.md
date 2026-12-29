@@ -34,7 +34,7 @@ status: active
 
 ## What still blocks a painting demo (most blocking first)
 1. **Y rail not placed.** `aura_motion.ino` reads Y but does not drive it. Once Y is mounted, the sketch needs Y motor control and the sync test must be repeated.
-2. **No limit switches.** 4 lever switches still to buy. Until then `HOME` is refused and every run must start with the plates on the pencil marks.
+2. **No limit switches.** 6 lever switches still to buy (4 to fit, 2 spare). Until then `HOME` is refused and every run must start with the plates on the pencil marks.
 3. **Sprayer untested and not mounted.** Test it on its own first. Check whether the relay switches on HIGH or LOW **before** wiring it to pin 12, or it could spray at the wrong time. The task tracker still lists the pump and solenoid valve as not bought (tentative).
 4. **Real travel not measured.** X is set to 900 mm (800 mm paintable after margins), but the free stroke was not measured. Y uses the cut rail length (2489.2 mm), and the 50 mm margin is provisional.
 5. **Nozzle width is a placeholder** (25 mm). Measure the real spray width and set `AURA_NOZZLE_WIDTH_MM`; it sets the row spacing.
@@ -51,7 +51,7 @@ status: active
 **Without the Y rail**
 - [ ] Measure the true floor-to-marker height for the 2026-10-25 homography check ([[🧪 Calibration & Testing Log]] §1b)
 - [ ] Measure the X free stroke
-- [ ] Buy 4 lever limit switches
+- [ ] Buy 6 lever limit switches: X start on both rails, Y bottom, Y top + 2 spares ([[🔌 Electronics & Wiring]])
 - [ ] Check the relay's ON level, then test the sprayer alone
 - [ ] Try **Take photo** with the real camera and tape markers
 - [ ] Test colour recommendations with at least 5 evaluators
