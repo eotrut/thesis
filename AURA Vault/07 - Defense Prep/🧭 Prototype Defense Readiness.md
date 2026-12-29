@@ -75,7 +75,6 @@ status: active
 ## Open / to confirm
 - **Build photos:** the Assembly Log still lists them as pending. They are evidence for Chapter 4.
 - **Spending:** [[💰 Budget Tracker]] gives both ~PHP 3,640 and ~PHP 6,300. Pick one from the receipts.
-- **Reminder note:** [[📌 Read First - Serial Controller & G-code Bridge Reminder]] is still marked open, though the controller is built and has run. Kurt to say if it can go.
 
 ## History: 2026-10-01 snapshot
 Only the X / floor rails were being assembled, and the demo was a recorded video of the website. There was no firmware and no serial controller, and `samples/` was empty.
