@@ -2,14 +2,14 @@
 
 The AURA desktop app for Windows. It runs the same Flask backend as the website (`backend/app.py`) inside the app's own process and shows the pages in a native window instead of a browser tab. This is not a rewrite: the segmentation, colour and toolpath code is shared with the website.
 
-The app has three pages: **Dashboard**, **Color Recommendation** and **Camera View**. Home, About and Results stay on the website only (panel recommendation, Oct 2026).
+The app has three pages: **Dashboard**, **Color Recommendation** and **Camera View** (Live Feed, Upload / Playback and Toolpath). They are listed in a side menu; the Licenses link sits at the bottom of it. Home, About and Results stay on the website only (panel recommendation, Oct 2026).
 
 ## What's in this folder
 
 | Path | What it is |
 |---|---|
 | `aura_desktop.py` | Entry point. Opens the window, starts the backend on `127.0.0.1` at a free port, and shuts everything down when the window closes. |
-| `ui/` | The app's own copies of `dashboard.html`, `color-recommendation.html`, `camera-view.html`, `nav.js` and `style.css`, forked from `website/` on 2026-10-14. The app is restyled here; `website/` is left as it is. |
+| `ui/` | The app's own copies of `dashboard.html`, `color-recommendation.html`, `camera-view.html`, `licenses.html`, `nav.js` and `style.css`, plus fonts, icons and template photos in `ui/assets/`. Forked from `website/` on 2026-10-14. The app is restyled here; `website/` is left as it is. |
 | `requirements-desktop.txt` | Extra packages on top of `backend/requirements.txt` (pywebview). |
 
 Paths that differ between "from source" and "packaged as AURA.exe" are resolved in one place, `backend/app_paths.py`.
@@ -23,7 +23,7 @@ pip install -r desktop/requirements-desktop.txt
 python desktop/aura_desktop.py
 ```
 
-A "Starting AURA…" screen shows while PyTorch and the model load (about 5–10 s on the RTX 3050 laptop), then the Dashboard opens. The **Inference Device** card shows whether the model is running on CUDA or the CPU.
+A "Starting AURA…" screen shows while PyTorch and the model load (about 5–10 s on the RTX 3050 laptop), then the Dashboard opens. **Details** on the Dashboard shows whether the model is running on CUDA or the CPU.
 
 ## Build the Windows app (AURA.exe)
 
@@ -73,7 +73,9 @@ To test the build the way it will run elsewhere: copy `AURA-CPU` to a folder out
 
 ## Look and fonts
 
-The app uses a warm, light "design-studio" theme: a near-neutral warm off-white background, white rounded cards and a terracotta accent. The background is kept close to neutral, and paint swatches and photos sit on white or neutral-grey patches, so the surroundings don't change how a paint colour looks. The theme colours are variables at the top of `ui/style.css`. The mask and toolpath colours drawn over camera images (green, amber, red) are unchanged.
+The app uses a warm, light "design-studio" theme: a near-neutral warm off-white background, white panels and a terracotta accent. The background is kept close to neutral, and paint swatches and photos sit on white or neutral-grey patches, so the surroundings don't change how a paint colour looks. The theme colours are variables at the top of `ui/style.css`. The mask and toolpath colours drawn over camera images are green (paint), amber (avoid), red (moving) and blue (robot's reach).
+
+Each screen shows only what is needed for the next step. Technical figures sit in one **Details** section per screen, closed by default. The icons are drawn for this project in `ui/assets/icons.svg`, so they need no licence credit.
 
 Fonts are bundled in `ui/assets/fonts/` and loaded locally, so the app needs no internet connection:
 
@@ -84,7 +86,7 @@ The `.woff2` files are the Latin and Latin Extended subsets from the Fontsource 
 
 ## Licenses screen and LICENSES.txt
 
-The app's **Licenses** page (in the nav bar) credits everything bundled: the main components, the fonts, the training data and the 14 template photos. It also explains what Ultralytics' AGPL-3.0 licence requires and where to get the source. The data lives in `backend/credits.py` and is served by `GET /api/credits`. The photo credits come straight from `backend/color_templates.py`, so they cannot drift apart.
+The app's **Licenses** page (linked at the bottom of the side menu) credits everything bundled: the main components, the fonts, the training data and the 14 template photos. It also explains what Ultralytics' AGPL-3.0 licence requires and where to get the source. The data lives in `backend/credits.py` and is served by `GET /api/credits`. The photo credits come straight from `backend/color_templates.py`, so they cannot drift apart.
 
 Each build also gets, next to `AURA.exe`:
 
@@ -113,8 +115,8 @@ Every template is labelled **"Research-supported tendency"**, never "popular": t
 
 Camera View offers two sources:
 
-- **Laptop / USB camera (picked in the app)**: the window opens the camera itself, the way a browser would. Use this one on a laptop with only a built-in webcam. The app grants camera permission to its own pages automatically, so there's no Edge prompt.
-- **Backend camera (opened by the AURA engine)**: OpenCV opens camera index 0 (set `AURA_CAMERA_INDEX` to change it).
+- **Laptop / USB camera**: the window opens the camera itself, the way a browser would. Use this one on a laptop with only a built-in webcam. The app grants camera permission to its own pages automatically, so there's no Edge prompt.
+- **Backend camera**: the AURA engine opens it. OpenCV opens camera index 0 (set `AURA_CAMERA_INDEX` to change it).
 
 If no camera shows up, check **Windows Settings › Privacy & security › Camera**, which needs "Let desktop apps access your camera" turned on, and close Zoom, Teams or the Camera app.
 

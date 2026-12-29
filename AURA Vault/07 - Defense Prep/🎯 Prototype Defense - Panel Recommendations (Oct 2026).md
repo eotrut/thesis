@@ -366,3 +366,27 @@ Source: https://github.com/eotrut/thesis (public). `BUILD-INFO.txt` names the co
 - **Checked** with `samples/wall_01_front_normal.jpg` and `best.pt` on CPU: calibrated plan 118 rows, 1.844 m² paintable from one position; its G-code passes the `serial_ctrl.py` dry run. `test_desktop_shell` and `test_serial_ctrl` pass. Not yet opened in the real app window.
 - **Seen in that photo:** the model marks a thin false obstacle across the middle of the wall, which would leave an unpainted strip. Fix with Correct mask.
 - **Provisional numbers:** Y is rail length, not measured travel; the margin and spray width are placeholders.
+
+### Stage 7: UI redesign (2026-12-29)
+**Status:** done in the source files on branch `ui-refinement`, not pushed. `AURA.exe` has not been rebuilt, so it still shows the old screens.
+
+**Three proposals, one private mockup page:** A "Workbench" (picture left, controls right, side menu), B "Guided job" (one step at a time), C "Wall first" (controls floating over the photo). **Kurt picked** A for the Dashboard, B for Color Recommendation plus a side-by-side comparison, and A for the Toolpath.
+
+**Rule added by Kurt:** a screen shows only what helps with the next step. Technical figures go into one closed "Details" section per screen.
+
+**What changed**
+- **All pages:** side menu with Live Feed, Upload / Playback and Toolpath as their own links; Licenses at the bottom; one set of self-drawn icons instead of emoji; start screen in the app's colours.
+- **Dashboard:** two start buttons and three status lines (AI, camera, robot). Warns when the backup model is running.
+- **Color Recommendation:** Room photo, Preferences, Your palette. Original and recoloured wall side by side, uncropped, with a small picture of the wall in each suggested colour.
+- **Camera View:** picture left, controls right, no page scrolling at full size. The mask editor shows the whole photo beside its tools. The made-up mask shapes on video clips are gone.
+- **Bugs fixed:** Download could save the previous photo's G-code under the new photo's name; cancelling corner picking lost the calibration; Live Feed hid AI errors; a late answer for an old photo could replace a newer one.
+
+**Checked** in the real app window with `samples/wall_01_front_normal.jpg`: calibrated plan 118 rows, 1.850 m²; brush and smart select; colour scan, templates, error messages, keyboard focus, text contrast, narrow windows. The desktop shell, credits, colour template, mask correction and toolpath tests pass.
+
+**Still open**
+- Live Feed was tested with a stand-in picture. Try it with the real webcam, including "Backend camera".
+- The Toolpath tab takes a photo file only. It has no button to take the photo from the camera.
+- The colour logic names the brown `#73634B` "Forest Green".
+- Y travel, margin and spray width are still provisional.
+- `style.css` still carries unused rules from the website copy.
+- Rebuild `AURA.exe` before handing it out.

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — AURA</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-page="dashboard">
@@ -11,75 +12,68 @@
   <div id="navbar"></div>
 
   <main>
-    <div class="container">
-      <div class="page-header">
-        <h1>Dashboard</h1>
-        <p>What AURA is running on right now, and the rig measurements it plans with.</p>
+    <div class="page-bar"><h1>Dashboard</h1></div>
+
+    <div class="page-body">
+      <div class="start-row">
+        <a class="btn btn-primary btn-big" href="camera-view.html#toolpath"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#path"></use></svg>Plan a wall</a>
+        <a class="btn btn-secondary btn-big" href="color-recommendation.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#drop"></use></svg>Start a colour scan</a>
       </div>
 
-      <div class="grid grid-3 section" style="padding-top: 0;">
-        <div class="card status-card">
-          <p class="status-label">AI Engine</p>
-          <span class="badge badge-idle" id="robot-status-badge">Connecting…</span>
-          <p class="status-sub" id="robot-status-sub">Contacting backend…</p>
-        </div>
+      <p class="notice-banner" id="fallback-warning" role="alert" hidden>
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg>
+        <span>Running the backup AI model, not AURA's own. Wall detection will be less reliable.</span>
+      </p>
 
-        <div class="card status-card">
-          <p class="status-label">Camera</p>
-          <span class="badge badge-idle" id="camera-badge">Unknown</span>
-          <p class="status-sub" id="camera-sub">—</p>
-        </div>
+      <ul class="status-list">
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chip"></use></svg>
+          <span class="status-name">AI</span>
+          <span class="state" id="robot-status-badge">Connecting…</span>
+          <span class="status-note" id="robot-status-sub"></span>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"></use></svg>
+          <span class="status-name">Camera</span>
+          <span class="state" id="camera-badge">Checking…</span>
+          <span class="status-note" id="camera-sub"></span>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#unplug"></use></svg>
+          <span class="status-name">Robot</span>
+          <span class="state">Not connected</span>
+          <span class="status-note">The app can't drive it yet</span>
+        </li>
+      </ul>
 
-        <div class="card status-card">
-          <p class="status-label">Segmentation Confidence</p>
-          <p class="status-value" id="confidence-value">--</p>
-          <div class="progress-track">
-            <div class="progress-fill" id="confidence-fill" style="width: 0%;"></div>
-          </div>
-          <p class="status-sub" id="confidence-sub">No frame processed yet</p>
-        </div>
+      <details class="details">
+        <summary>Details</summary>
 
-        <div class="card status-card">
-          <p class="status-label">Inference Device</p>
-          <p class="status-value" id="device-value" style="font-size: 1.15rem;">—</p>
-          <p class="status-sub" id="device-sub">—</p>
-        </div>
+        <h2>System</h2>
+        <dl class="spec-list">
+          <div><dt>Inference device</dt><dd id="device-value">—</dd><p id="device-sub"></p></div>
+          <div><dt>Segmentation confidence</dt><dd id="confidence-value">—</dd><p id="confidence-sub">No frame processed yet</p></div>
+          <div><dt>Model</dt><dd id="model-value">—</dd><p id="session-sub"></p></div>
+          <div><dt>Camera source</dt><dd id="camera-detail">—</dd></div>
+        </dl>
 
-        <div class="card status-card">
-          <p class="status-label">Robot</p>
-          <span class="badge badge-idle">Not connected</span>
-          <p class="status-sub">The app plans the path but can't drive the gantry yet</p>
-        </div>
-
-        <div class="card status-card">
-          <p class="status-label">Session</p>
-          <p class="status-value" id="session-date" style="font-size: 1.15rem;">—</p>
-          <p class="status-sub" id="session-sub">No active session</p>
-        </div>
-      </div>
-
-      <div class="section" id="rig-section" style="padding-top: 0; display: none;">
-        <h2 class="section-title">Rig Setup</h2>
-        <div class="card">
+        <div id="rig-section" style="display: none;">
+          <h2>Rig setup</h2>
           <dl class="spec-list">
             <div><dt>Side-to-side travel (X)</dt><dd id="rig-x">—</dd><p>From the start marks. Limit set on the rig.</p></div>
-            <div><dt>Up-down travel (Y)</dt><dd id="rig-y">—</dd><p>Rail length. Real travel not measured yet.</p></div>
-            <div><dt>Safety margin</dt><dd id="rig-margin">—</dd><p>Kept clear at every end. Provisional.</p></div>
+            <div><dt>Up-down travel (Y)</dt><dd id="rig-y">—</dd><p>Provisional: rail length, not measured travel.</p></div>
+            <div><dt>Safety margin</dt><dd id="rig-margin">—</dd><p>Provisional. Kept clear at every end.</p></div>
             <div><dt>Paintable per position</dt><dd id="rig-reach">—</dd><p>Travel minus the margins.</p></div>
             <div><dt>Spray width</dt><dd id="rig-nozzle">—</dd><p id="rig-step">Placeholder until the sprayer is tested.</p></div>
             <div><dt>Corner markers</dt><dd id="rig-marker">—</dd><p>Tape rectangle used for calibration.</p></div>
           </dl>
         </div>
-      </div>
 
-      <div class="section" style="padding-top: 0;">
-        <h2 class="section-title">Recent Activity</h2>
-        <div class="card">
-          <div class="log-panel" id="log-panel">
-            <div class="log-entry"><span class="log-time">[--:--]</span><span class="log-message">Dashboard opened — waiting for backend…</span></div>
-          </div>
+        <h2>Recent activity</h2>
+        <div class="log-panel" id="log-panel" tabindex="0" role="log" aria-label="Recent activity">
+          <div class="log-entry"><span class="log-message">Waiting for the AURA engine…</span></div>
         </div>
-      </div>
+      </details>
     </div>
   </main>
 
@@ -95,19 +89,14 @@
       var cameraBadge = document.getElementById("camera-badge");
       var cameraSub = document.getElementById("camera-sub");
       var confidenceValue = document.getElementById("confidence-value");
-      var confidenceFill = document.getElementById("confidence-fill");
       var confidenceSub = document.getElementById("confidence-sub");
       var deviceValue = document.getElementById("device-value");
       var deviceSub = document.getElementById("device-sub");
-      var sessionDate = document.getElementById("session-date");
+      var cameraDetail = document.getElementById("camera-detail");
+      var modelValue = document.getElementById("model-value");
+      var fallbackWarning = document.getElementById("fallback-warning");
       var sessionSub = document.getElementById("session-sub");
       var logPanel = document.getElementById("log-panel");
-
-      sessionDate.textContent = new Date().toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-      });
 
       /* ------------------------------------------------------------------ */
       /* Activity log — entries are appended on real state changes only, so   */
@@ -156,39 +145,36 @@
       /* Status polling                                                      */
       /* ------------------------------------------------------------------ */
 
-      function setBadge(el, text, className) {
-        el.textContent = text;
-        el.className = "badge " + className;
+      /** kind: "ok", "bad", or nothing for neutral. */
+      function setState(el, text, kind) {
+        if (el.textContent === text) return;
+        el.innerHTML = kind === "ok" ? window.AURA.icon("check") : kind === "bad" ? window.AURA.icon("alert") : "";
+        el.appendChild(document.createTextNode(text));
+        el.className = "state" + (kind ? " is-" + kind : "");
       }
 
       function applyStatus(status) {
         logChange("connection", "online", "Connected to AURA backend");
 
-        setBadge(
-          robotBadge,
-          status.model_loaded ? "Ready" : "Not loaded",
-          status.model_loaded ? "badge-connected" : "badge-error"
-        );
+        setState(robotBadge, status.model_loaded ? "Ready" : "Not loaded", status.model_loaded ? "ok" : "bad");
         robotSub.textContent = status.model_loaded
-          ? "Wall detection model loaded"
-          : "Wall detection model not loaded";
+          ? ""
+          : "Close AURA and open it again. " + (status.model_error || "").slice(0, 120);
+        fallbackWarning.hidden = !status.using_fallback_model;
 
         applyRig(status.machine);
 
         // --- Camera ---
         if (status.camera_available) {
-          setBadge(
-            cameraBadge,
-            status.camera_streaming ? "Streaming" : "Connected",
-            status.camera_streaming ? "badge-running" : "badge-connected"
-          );
-          cameraSub.textContent =
+          setState(cameraBadge, status.camera_streaming ? "Streaming" : "Connected", "ok");
+          cameraSub.textContent = "";
+          cameraDetail.textContent =
             "Index " + status.camera_index +
             (status.camera_backend ? " · " + status.camera_backend : "");
         } else {
-          setBadge(cameraBadge, "Not detected", "badge-error");
+          setState(cameraBadge, "Not detected", "bad");
           cameraSub.textContent = "Plug in a webcam, or close other apps that are using it";
-          cameraSub.title = status.camera_error || "";
+          cameraDetail.textContent = status.camera_error || "—";
         }
         logChange(
           "camera",
@@ -201,15 +187,13 @@
         if (last.confidence !== null && last.confidence !== undefined) {
           var pct = last.confidence * 100;
           confidenceValue.textContent = pct.toFixed(1) + "%";
-          confidenceFill.style.width = Math.min(100, pct) + "%";
           confidenceSub.textContent =
             (last.wall_detected ? "Wall detected" : "No wall in frame") +
             " · " + last.detection_count + " object(s)" +
             (last.inference_ms ? " · " + last.inference_ms + " ms" : "") +
             (last.source ? " · " + last.source : "");
         } else {
-          confidenceValue.textContent = "--";
-          confidenceFill.style.width = "0%";
+          confidenceValue.textContent = "—";
           confidenceSub.textContent = status.model_loaded
             ? "No frame processed yet"
             : "Model not loaded";
@@ -235,9 +219,8 @@
             : "Model not loaded";
         }
 
-        sessionSub.textContent = status.model_loaded
-          ? status.model + " · " + status.frames_label
-          : "No active session";
+        modelValue.textContent = status.model_loaded ? status.model : "—";
+        sessionSub.textContent = status.model_loaded ? status.frames_label : "Model not loaded";
 
         logChange(
           "model",
@@ -279,16 +262,18 @@
       }
 
       function applyOffline(message) {
-        setBadge(robotBadge, "Offline", "badge-error");
-        robotSub.textContent = "Backend not reachable";
-        setBadge(cameraBadge, "Unknown", "badge-idle");
-        cameraSub.textContent = "—";
-        confidenceValue.textContent = "--";
-        confidenceFill.style.width = "0%";
+        setState(robotBadge, "Not responding", "bad");
+        robotSub.textContent = "Close AURA and open it again";
+        fallbackWarning.hidden = true;
+        setState(cameraBadge, "Unknown");
+        cameraSub.textContent = "";
+        cameraDetail.textContent = "—";
+        confidenceValue.textContent = "—";
         confidenceSub.textContent = "Backend offline";
         deviceValue.textContent = "—";
         deviceSub.textContent = "—";
-        sessionSub.textContent = "No active session";
+        modelValue.textContent = "—";
+        sessionSub.textContent = "";
 
         logChange("connection", "offline", message);
       }

@@ -4,127 +4,110 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Color Recommendation — AURA</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* Manual neutral fallbacks, held visually apart from the generated palette
-       so it stays obvious which suggestions came from the model. */
-    .neutral-section {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(120, 104, 88, 0.22);
-    }
+    body.is-templates .photo-name { display: none; }
+    .page-bar .seg { margin-left: auto; }
 
-    .neutral-prompt {
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-      font-style: italic;
-    }
-
-    /* The stock swatch has no border, so #FFFFFF vanishes against a light card
-       and #1C1C1C against a dark one. Ring every neutral swatch instead. */
-    #neutral-row .swatch {
-      border: 1px solid rgba(120, 104, 88, 0.45);
-    }
-
-    /* ---------------- Optional tuning inputs ----------------
-       The reference image and the "who is this room for?" dropdown both only
-       tune the palette; the room photo above is what actually drives wall
-       detection. Held below the main upload, on a quieter divider and at a
-       smaller type scale, so the required input keeps visual priority. */
-
-    .tuning-section {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(120, 104, 88, 0.22);
+    /* ---------------- Steps ---------------- */
+    .steps {
       display: flex;
-      gap: 26px;
-      flex-wrap: wrap;
+      justify-content: center;
+      margin: 0;
+      padding: 0 16px;
+      list-style: none;
+      background: var(--panel);
+      border-bottom: 1px solid var(--panel-border);
     }
-
-    .tuning-field {
-      flex: 1 1 260px;
-      min-width: 240px;
-    }
-
-    .tuning-label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
-    .tuning-hint {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      margin: 8px 0 0;
-    }
-
-    .reference-picker {
+    .steps li { display: flex; align-items: center; }
+    .steps li + li::before { content: ""; width: 28px; height: 1px; background: #C9C1B7; }
+    .steps button {
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    #reference-thumb {
-      width: 54px;
-      height: 54px;
-      object-fit: cover;
+      min-height: 60px;
+      padding: 0 16px;
+      border: 0;
       border-radius: 8px;
-      box-shadow: 0 0 0 1px var(--panel-border);
-    }
-
-    .tuning-select {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--panel-border);
-      background: var(--bg);
+      background: none;
       color: var(--text);
-      font-size: 0.9rem;
+      font: inherit;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: left;
       cursor: pointer;
     }
-
-    .tuning-select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(164, 88, 58, 0.25);
+    .steps button:focus-visible { outline-offset: -4px; }
+    .steps button:disabled { color: var(--text-secondary); cursor: default; }
+    .steps small { display: block; color: var(--text-secondary); font-size: 0.8rem; font-weight: 400; }
+    .step-mark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border: 1.5px solid #B9B0A5;
+      border-radius: 50%;
+      font-size: 0.87rem;
     }
+    .step-mark .icon { display: none; width: 17px; height: 17px; stroke-width: 2.4; }
+    .is-done .step-mark { border-color: #86B898; background: #E3F0E7; color: var(--green); }
+    .is-done .step-mark .icon { display: block; }
+    .is-done .step-mark span { display: none; }
+    .steps [aria-current] { color: var(--accent-hover); }
+    .steps [aria-current] .step-mark { border-color: var(--accent); background: var(--accent); color: #fff; }
 
-    /* A plain text button — "Remove" is a correction, not an action worth
-       competing with the two real upload buttons above it. */
+    .scan-body { max-width: 1120px; margin: 0 auto; padding: 0 32px 32px; }
+    /* Always takes its space, so the photos don't jump when a message clears. */
+    .status-slot { display: flex; align-items: center; min-height: 60px; }
+    .status-slot .inference-status { margin: 8px 0; }
+    #fallback-warning { margin: 16px 0 0; }
+    .step-narrow { max-width: 720px; margin: 0 auto; }
+    .step-narrow .btn-row { margin-top: 24px; justify-content: center; }
+
+    /* ---------------- Preferences ---------------- */
+    .tuning-section { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+    .tuning-label { display: block; margin-bottom: 10px; font-weight: 600; }
+    .tuning-hint { margin: 10px 0 0; color: var(--text-secondary); font-size: 0.87rem; overflow-wrap: anywhere; }
+    .reference-picker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    #reference-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--panel-border); }
     .link-btn {
+      padding: 4px;
+      border: 0;
       background: none;
-      border: none;
-      padding: 0;
       color: var(--text-secondary);
-      font-size: 0.78rem;
+      font: inherit;
+      font-size: 0.87rem;
       text-decoration: underline;
       cursor: pointer;
     }
-
     .link-btn:hover { color: var(--text); }
+
+    /* ---------------- Palette ---------------- */
+    .palette-layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+    .photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .photo-pair figure { margin: 0; }
+    /* The whole photo, never cropped, on neutral grey. */
+    .photo-pair img,
+    .photo-pair canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: var(--viewer);
+    }
+    .photo-pair figcaption { margin-top: 8px; font-size: 0.89rem; }
+    .details { margin-top: 24px; border-top: 1px solid var(--panel-border); padding-top: 6px; }
+    .details p { max-width: 75ch; }
+    #masked-img { max-height: 420px; border-radius: 8px; }
 
     /* ---------------- Custom colour picker ---------------- */
 
-    .custom-section {
-      margin-top: 26px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(120, 104, 88, 0.22);
-    }
-
-    .custom-prompt {
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-      font-style: italic;
-    }
-
-    /* Now living in the half-width preview column, so it has to stay narrow —
-       the wheel and controls still sit side by side above ~420px. */
     .custom-picker {
+      margin-top: 16px;
       display: flex;
       gap: 20px;
       align-items: center;
@@ -202,12 +185,6 @@
       text-transform: uppercase;
     }
 
-    .custom-hex:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(164, 88, 58, 0.25);
-    }
-
     .custom-hex.is-invalid {
       border-color: #B91C1C;
       box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
@@ -225,17 +202,16 @@
     /* Demographic templates (desktop app). Swatches sit on a neutral grey */
     /* mat so the page around them does not shift how they look.          */
     /* ------------------------------------------------------------------ */
-    body.is-templates #upload-section,
-    body.is-templates #compare-section,
-    body.is-templates #recommendation-section { display: none !important; }
+    body.is-templates #upload-section { display: none; }
     body:not(.is-templates) #templates-section { display: none; }
+    #templates-section { max-width: 1120px; margin: 0 auto; padding: 24px 32px 32px; }
 
-    .template-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 22px; }
-    .template-tabs .btn { padding: 8px 14px; font-size: 0.85rem; }
-
-    .template-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; }
+    .template-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 26px; }
+    .template-tabs .btn { padding: 8px 14px; font-size: 0.87rem; }
+    .template-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
     .template-head h2 { margin: 0; font-size: 1.5rem; }
-    .template-audience { color: var(--text-secondary); font-size: 0.9rem; }
+    .template-head .btn { margin-left: auto; }
+    .template-label { color: var(--accent-hover); font-size: 0.89rem; font-weight: 600; }
     .template-summary { margin: 8px 0 18px; color: var(--text-secondary); }
 
     .template-mat {
@@ -253,32 +229,38 @@
       border: 1px solid rgba(0, 0, 0, 0.08);
     }
     .template-swatch .sw-name { font-weight: 700; font-size: 0.88rem; }
-    .template-swatch .sw-meta { font-size: 0.74rem; color: #4A4A4A; }
+    .template-swatch .sw-meta { font-size: 0.8rem; color: #3D3D3D; }
     .template-swatch .sw-hex { font-family: ui-monospace, Consolas, monospace; }
 
-    .template-why { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .template-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
     .template-why li { font-size: 0.86rem; color: var(--text-secondary); }
     .template-why .dot {
       display: inline-block; width: 10px; height: 10px; border-radius: 50%;
       margin-right: 8px; vertical-align: middle; border: 1px solid rgba(0, 0, 0, 0.12);
     }
     .template-why strong { color: var(--text); }
-    .template-why .src { opacity: 0.8; }
 
     .template-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
     .template-photos figure { margin: 0; }
     .template-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
     .template-photos figcaption { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.45; }
-    .template-photos .credit { display: block; font-size: 0.72rem; opacity: 0.85; }
-    .template-photos a { color: inherit; }
 
-    .template-caveats { margin: 20px 0 0; padding-left: 18px; font-size: 0.84rem; color: var(--text-secondary); }
-    .template-sources { margin-top: 18px; font-size: 0.82rem; color: var(--text-secondary); }
-    .template-sources summary { cursor: pointer; color: var(--text); }
-    .template-sources li { margin: 6px 0; }
-    .template-sources a { color: inherit; }
-    .template-disclaimer { margin-top: 18px; font-size: 0.8rem; color: var(--text-secondary); }
+    #templates-section .details :is(ul, ol):not(.template-why) { padding-left: 20px; }
+    #templates-section .details li { max-width: 85ch; margin: 6px 0; font-size: 0.87rem; color: var(--text-secondary); }
+    #templates-section .details li a { color: var(--accent-hover); text-decoration: underline; overflow-wrap: anywhere; }
 
+    @media (max-width: 1180px) {
+      .palette-layout { gap: 26px; }
+      .scan-body, #templates-section { padding-inline: 24px; }
+    }
+    @media (max-width: 720px) {
+      .palette-layout, .tuning-section { grid-template-columns: minmax(0, 1fr); }
+      #palette-row { grid-template-columns: repeat(3, 1fr); }
+      .steps small { display: none; }
+      .steps li + li::before { width: 10px; }
+      .steps button { padding: 0 8px; gap: 8px; font-size: 0.87rem; }
+      .page-bar .seg { margin-left: 0; }
+    }
     @media (max-width: 900px) {
       .template-mat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .template-photos { grid-template-columns: 1fr; }
@@ -290,36 +272,61 @@
   <div id="navbar"></div>
 
   <main>
-    <div class="container">
-      <div class="page-header">
-        <h1>Color Recommendation</h1>
-        <p>Scan a photo of the wall and AURA proposes a palette from the room itself, or browse research-supported templates for who the room is for.</p>
+    <div class="page-bar">
+      <h1>Color Recommendation</h1>
+      <span class="photo-name" id="photo-name"></span>
+      <div class="seg" role="group" aria-label="Ways to choose a colour">
+        <button class="is-active" id="mode-scan" type="button" aria-pressed="true">Scan a Room</button>
+        <button id="mode-templates" type="button" aria-pressed="false">Browse Templates</button>
       </div>
+    </div>
 
-      <div class="mode-tabs">
-        <button class="btn btn-secondary is-active" id="mode-scan" type="button">Scan a Room</button>
-        <button class="btn btn-secondary" id="mode-templates" type="button">Browse Templates</button>
-      </div>
+    <section id="upload-section" aria-label="Scan a Room">
+      <ol class="steps" id="steps">
+        <li><button type="button" data-step="1">
+          <span class="step-mark"><span>1</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg></span><span>Room photo</span>
+        </button></li>
+        <li><button type="button" data-step="2" disabled>
+          <span class="step-mark"><span>2</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg></span><span>Preferences<small id="preferences-note">Optional</small></span>
+        </button></li>
+        <li><button type="button" data-step="3" disabled>
+          <span class="step-mark"><span>3</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg></span><span>Your palette</span>
+        </button></li>
+      </ol>
 
-      <section class="section" style="padding-top: 0;" id="upload-section">
-        <div class="card">
-          <div class="drop-zone" id="drop-zone">
-            <div class="drop-icon">📷</div>
-            <p><strong>Drag &amp; drop a wall photo here</strong></p>
-            <p class="drop-hint">or use one of the options below &middot; JPG/PNG, up to ~10MB</p>
+      <div class="scan-body">
+        <p class="notice-banner" id="fallback-warning" role="alert" hidden>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg>
+          <span>Running the backup AI model, not AURA's own. Wall detection will be less reliable.</span>
+        </p>
+
+        <div class="status-slot" role="status">
+          <div class="inference-status" id="inference-status" style="display: none;">
+            <span class="pulse-dot" id="status-dot"></span>
+            <span id="status-text"></span>
           </div>
-          <div class="btn-row" style="margin-top: 20px; justify-content: center;">
-            <button class="btn btn-primary" id="upload-btn">Upload Image</button>
-            <button class="btn btn-secondary" id="camera-btn">Capture from Camera</button>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="step-narrow" data-pane="1">
+          <div class="drop-zone" id="drop-zone">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#image"></use></svg>
+            <p><strong>Drop a wall photo here</strong></p>
+            <p class="drop-hint">JPG or PNG, up to about 10 MB</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="upload-btn" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#up"></use></svg>Upload Image</button>
+            <button class="btn btn-secondary" id="camera-btn" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"></use></svg>Capture from Camera</button>
           </div>
           <input type="file" id="file-input" accept="image/*" style="display: none;" />
+        </div>
 
-          <!-- Optional inputs. Both are palette-only: the room photo above is
-               the one that gets segmented, and neither of these is ever
-               required for a recommendation. -->
+        <!-- Step 2. Both only tune the palette; neither is ever required, and
+             the room photo is the one that gets segmented. -->
+        <div class="step-narrow" data-pane="2" hidden>
           <div class="tuning-section">
-            <div class="tuning-field">
-              <span class="tuning-label" id="reference-label">Reference image (optional) — what should this room look like?</span>
+            <div>
+              <span class="tuning-label" id="reference-label">What should this room look like?</span>
               <div class="reference-picker">
                 <img id="reference-thumb" alt="Chosen reference image" style="display: none;" />
                 <!-- The label is a span, not a <label>: it names a button that
@@ -329,173 +336,139 @@
                         aria-describedby="reference-label reference-hint">Choose Reference</button>
                 <button class="link-btn" id="reference-clear" type="button" style="display: none;">Remove</button>
               </div>
-              <!-- No percentage quoted here on purpose: the exact blend weight
-                   lives in the backend (REFERENCE_SEED_WEIGHT) and is reported
-                   per-response, so the only place this page states a number is
-                   where it is describing a result it actually received. -->
-              <p class="tuning-hint" id="reference-hint">A mood or style shot, not another photo of this wall. Its colour leads the palette; the room photo adjusts it.</p>
+              <p class="tuning-hint" id="reference-hint">A style photo, not another photo of this wall.</p>
               <input type="file" id="reference-input" accept="image/*" style="display: none;" />
             </div>
-
-            <div class="tuning-field">
-              <label class="tuning-label" for="category-select">Who's this room for? (optional)</label>
-              <select class="tuning-select" id="category-select" aria-describedby="category-hint">
-                <option value="none" selected>No preference</option>
-                <option value="child_boy">Child (boy)</option>
-                <option value="child_girl">Child (girl)</option>
-                <option value="teen">Teen</option>
-                <option value="adult_man">Adult — man</option>
-                <option value="adult_woman">Adult — woman</option>
-                <option value="elderly">Elderly</option>
+            <div>
+              <label class="tuning-label" for="category-select">Who's this room for?</label>
+              <select class="select" id="category-select" aria-describedby="category-hint">
+            <option value="none" selected>No preference</option>
+            <option value="child_boy">Child (boy)</option>
+            <option value="child_girl">Child (girl)</option>
+            <option value="teen">Teen</option>
+            <option value="adult_man">Adult — man</option>
+            <option value="adult_woman">Adult — woman</option>
+            <option value="elderly">Elderly</option>
               </select>
-              <p class="tuning-hint" id="category-hint">Leans the palette lighter, warmer or less saturated based on published colour-preference research.</p>
             </div>
           </div>
-
-          <div class="inference-status" id="inference-status" style="display: none;">
-            <span class="pulse-dot" id="status-dot"></span>
-            <span id="status-text">Running YOLOv8 segmentation…</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Demographic templates: a second way in, alongside the scan above.
-           Data and photo credits come from GET /api/color-templates
-           (backend/color_templates.py). -->
-      <section class="section" style="padding-top: 0;" id="templates-section">
-        <div class="card">
-          <span class="tuning-label">Who is the room for?</span>
-          <div class="template-tabs" id="template-tabs" role="tablist" aria-label="Occupant group"></div>
-          <div id="template-body"><p class="tuning-hint">Loading templates…</p></div>
-        </div>
-      </section>
-
-      <section class="section" style="padding-top: 0; display: none;" id="compare-section">
-        <h2 class="section-title">Detected Wall Region</h2>
-        <div class="grid grid-2">
-          <div>
-            <div class="compare-panel">
-              <img id="original-img" alt="Uploaded wall photo" />
-            </div>
-            <p class="compare-caption">Original — uploaded reference photo</p>
-          </div>
-          <div>
-            <div class="compare-panel">
-              <img id="masked-img" alt="Segmentation mask overlay" />
-            </div>
-            <p class="compare-caption" id="masked-caption">Segmentation mask — YOLOv8 instance segmentation</p>
+          <div class="btn-row" style="margin-top: 40px;">
+            <button class="btn btn-primary" id="show-palette" type="button" disabled>Show my palette</button>
           </div>
         </div>
 
-        <div class="card" style="margin-top: 22px;">
-          <p class="status-label">Detection Results</p>
-          <div class="detection-summary" id="detection-summary"></div>
-          <div class="detection-list" id="detection-list"></div>
-          <p class="demo-note" id="inference-meta"></p>
-        </div>
-      </section>
-
-      <section class="section" style="padding-top: 0; display: none;" id="recommendation-section">
-        <h2 class="section-title">Recommended Palette</h2>
-        <div class="card">
-          <div class="grid grid-2" style="align-items: start;">
+        <!-- Step 3 -->
+        <div id="recommendation-section" data-pane="3" hidden>
+          <div class="palette-layout">
             <div>
-              <div class="compare-panel">
-                <canvas id="tint-canvas"></canvas>
+              <div class="photo-pair">
+                <figure>
+                  <img id="original-img" alt="Your wall as photographed" />
+                  <figcaption>Original</figcaption>
+                </figure>
+                <figure>
+                  <canvas id="tint-canvas" role="img" aria-labelledby="tint-caption"></canvas>
+                  <figcaption id="tint-caption"></figcaption>
+                </figure>
               </div>
-              <p class="compare-caption" id="tint-caption">Preview — recommended color applied to the detected wall region</p>
 
-              <!-- Sits directly under the preview so picking a colour and seeing
-                   it on the wall stay in one glance, no scrolling. Also fills the
-                   dead space this column had — the grid row is sized by the
-                   taller palette column on the right.
-                   The wheel is drawn on a canvas rather than pulled from a CDN so
+              <button class="btn btn-secondary" id="custom-toggle" type="button" aria-expanded="false"
+                      aria-controls="custom-picker" style="margin-top: 16px;"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#drop"></use></svg>Custom color</button>
+              <!-- Opens right under the preview. The wheel is drawn on a canvas so
                    the page keeps working with no internet. -->
-              <div class="custom-section">
-                <p class="status-label">Custom Color</p>
-                <p class="custom-prompt">Choose any color manually</p>
+              <div class="custom-picker" id="custom-picker" hidden>
+                <div class="custom-wheel-wrap">
+                  <canvas id="color-wheel" width="150" height="150"
+                          aria-label="Color wheel — click or drag to choose a hue and saturation"></canvas>
+                  <input type="range" id="wheel-lightness" min="0" max="100" value="80"
+                         aria-label="Lightness" />
+                </div>
 
-                <div class="custom-picker">
-                  <div class="custom-wheel-wrap">
-                    <canvas id="color-wheel" width="150" height="150"
-                            aria-label="Color wheel — click or drag to choose a hue and saturation"></canvas>
-                    <input type="range" id="wheel-lightness" min="0" max="100" value="80"
-                           aria-label="Lightness" />
+                <div class="custom-controls">
+                  <div class="custom-row">
+                    <!-- This input IS the current-colour swatch: its fill shows
+                         the live value, and clicking it opens the system picker. -->
+                    <input type="color" id="custom-color-input" value="#6B7FD4"
+                           aria-label="Current color" title="Current color — click to open the system picker" />
+                    <input type="text" id="custom-hex" class="custom-hex"
+                           value="#6B7FD4" maxlength="7" spellcheck="false"
+                           aria-label="Hex colour value" />
                   </div>
-
-                  <div class="custom-controls">
-                    <div class="custom-row">
-                      <!-- This input IS the current-colour swatch: its fill shows
-                           the live value, and clicking it opens the system picker. -->
-                      <input type="color" id="custom-color-input" value="#6B7FD4"
-                             title="Current color — click to open the system picker" />
-                      <input type="text" id="custom-hex" class="custom-hex"
-                             value="#6B7FD4" maxlength="7" spellcheck="false"
-                             aria-label="Hex colour value" />
-                    </div>
-                    <button class="btn btn-primary" id="custom-apply">Apply to Wall</button>
-                    <p class="custom-hint" id="custom-hint">Pick from the wheel, the swatch, or type a hex code.</p>
-                  </div>
+                  <button class="btn btn-primary" id="custom-apply" type="button">Apply to Wall</button>
+                  <p class="custom-hint" id="custom-hint" role="status"></p>
                 </div>
               </div>
             </div>
 
             <div>
-              <div class="color-primary">
-                <div class="color-chip-large" id="primary-chip" style="background: #D8D0C4;"></div>
+              <div class="color-primary" aria-live="polite">
+                <div class="color-chip-large" id="primary-chip"></div>
                 <div>
-                  <p class="color-primary-label" id="primary-label">Awaiting analysis…</p>
-                  <p class="color-primary-desc" id="primary-desc">Upload a photo to generate a palette from the room's own colours.</p>
+                  <h2 class="color-primary-label" id="primary-label"></h2>
+                  <p class="color-primary-desc" id="primary-desc"></p>
                 </div>
               </div>
 
-              <p class="status-label" style="margin-top: 26px;">Alternative Palette</p>
-              <div class="palette-row" id="palette-row"></div>
+              <div class="palette-row" id="palette-row" role="group" aria-label="Your wall in each colour"></div>
 
-              <p class="status-sub" id="context-note" style="margin-top: 16px;"></p>
-
-              <!-- Manual fallbacks. Hardcoded in the markup rather than rendered
-                   from the API response on purpose: these must stay available
-                   even when the recommendation request fails, which is exactly
-                   when a user most needs a fallback. -->
-              <div class="neutral-section">
-                <p class="neutral-prompt">Not feeling the recommendations? Choose a neutral instead.</p>
-                <p class="status-label">Neutral Options</p>
-                <div class="palette-row" id="neutral-row">
-                  <button class="palette-chip" data-color="#FFFFFF" data-name="Pure White" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" title="#FFFFFF">
-                    <span class="swatch" style="background: #FFFFFF;"></span>
-                    <span class="name">Pure White</span>
-                  </button>
-                  <button class="palette-chip" data-color="#F5F5F0" data-name="Off White" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" title="#F5F5F0">
-                    <span class="swatch" style="background: #F5F5F0;"></span>
-                    <span class="name">Off White</span>
-                  </button>
-                  <button class="palette-chip" data-color="#D3D3D3" data-name="Light Gray" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" title="#D3D3D3">
-                    <span class="swatch" style="background: #D3D3D3;"></span>
-                    <span class="name">Light Gray</span>
-                  </button>
-                  <button class="palette-chip" data-color="#9E9E9E" data-name="Medium Gray" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" title="#9E9E9E">
-                    <span class="swatch" style="background: #9E9E9E;"></span>
-                    <span class="name">Medium Gray</span>
-                  </button>
-                  <button class="palette-chip" data-color="#4A4A4A" data-name="Charcoal" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" title="#4A4A4A">
-                    <span class="swatch" style="background: #4A4A4A;"></span>
-                    <span class="name">Charcoal</span>
-                  </button>
-                  <button class="palette-chip" data-color="#1C1C1C" data-name="Matte Black" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" title="#1C1C1C">
-                    <span class="swatch" style="background: #1C1C1C;"></span>
-                    <span class="name">Matte Black</span>
-                  </button>
-                </div>
+              <!-- Hardcoded rather than rendered from the API response on purpose:
+                   these must stay available when the recommendation fails. -->
+              <h3 class="row-label" id="neutral-label">Neutrals</h3>
+              <div class="palette-row is-small" id="neutral-row" role="group" aria-labelledby="neutral-label">
+          <button class="palette-chip" data-color="#FFFFFF" data-name="Pure White" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" type="button" aria-pressed="false" title="Pure White #FFFFFF">
+            <span class="swatch" style="background: #FFFFFF;"></span>
+            <span class="name sr-only">Pure White</span>
+          </button>
+          <button class="palette-chip" data-color="#F5F5F0" data-name="Off White" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" type="button" aria-pressed="false" title="Off White #F5F5F0">
+            <span class="swatch" style="background: #F5F5F0;"></span>
+            <span class="name sr-only">Off White</span>
+          </button>
+          <button class="palette-chip" data-color="#D3D3D3" data-name="Light Gray" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" type="button" aria-pressed="false" title="Light Gray #D3D3D3">
+            <span class="swatch" style="background: #D3D3D3;"></span>
+            <span class="name sr-only">Light Gray</span>
+          </button>
+          <button class="palette-chip" data-color="#9E9E9E" data-name="Medium Gray" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" type="button" aria-pressed="false" title="Medium Gray #9E9E9E">
+            <span class="swatch" style="background: #9E9E9E;"></span>
+            <span class="name sr-only">Medium Gray</span>
+          </button>
+          <button class="palette-chip" data-color="#4A4A4A" data-name="Charcoal" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" type="button" aria-pressed="false" title="Charcoal #4A4A4A">
+            <span class="swatch" style="background: #4A4A4A;"></span>
+            <span class="name sr-only">Charcoal</span>
+          </button>
+          <button class="palette-chip" data-color="#1C1C1C" data-name="Matte Black" data-note="Fixed neutral — not an AI suggestion." data-recommended="0" type="button" aria-pressed="false" title="Matte Black #1C1C1C">
+            <span class="swatch" style="background: #1C1C1C;"></span>
+            <span class="name sr-only">Matte Black</span>
+          </button>
               </div>
             </div>
           </div>
 
+          <details class="details">
+            <summary>Details</summary>
+            <h2>How the palette was calculated</h2>
+            <p id="color-note"></p>
+            <p id="context-note"></p>
+            <p id="category-hint">Choosing who the room is for makes the palette lighter, warmer or less saturated, based on published colour-preference research.</p>
 
-          <p class="demo-note">Wall region from YOLOv8 instance segmentation &middot; palette derived from the room's dominant colours by k-means clustering + colour-wheel relationships</p>
+            <h2>Wall detection</h2>
+            <img id="masked-img" alt="Segmentation mask overlay" />
+            <p id="masked-caption"></p>
+            <div class="detection-summary" id="detection-summary"></div>
+            <div class="detection-list" id="detection-list"></div>
+            <p class="status-note" id="inference-meta"></p>
+          </details>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- Demographic templates: a second way in, alongside the scan above.
+         Data and photo credits come from GET /api/color-templates
+         (backend/color_templates.py). -->
+    <section id="templates-section" aria-label="Browse Templates">
+      <span class="tuning-label" id="template-tabs-label">Who is the room for?</span>
+      <div class="template-tabs" id="template-tabs" role="group" aria-labelledby="template-tabs-label"></div>
+      <div id="template-body"><p class="tuning-hint">Loading templates…</p></div>
+    </section>
   </main>
 
   <div id="footer"></div>
@@ -507,8 +480,6 @@
       var uploadBtn = document.getElementById("upload-btn");
       var cameraBtn = document.getElementById("camera-btn");
       var fileInput = document.getElementById("file-input");
-      var compareSection = document.getElementById("compare-section");
-      var recommendationSection = document.getElementById("recommendation-section");
       var originalImg = document.getElementById("original-img");
       var maskedImg = document.getElementById("masked-img");
       var maskedCaption = document.getElementById("masked-caption");
@@ -532,12 +503,17 @@
       var referenceClear = document.getElementById("reference-clear");
       var referenceHint = document.getElementById("reference-hint");
       var categorySelect = document.getElementById("category-select");
+      var colorNote = document.getElementById("color-note");
+      var photoName = document.getElementById("photo-name");
+      var preferencesNote = document.getElementById("preferences-note");
+      var showPaletteBtn = document.getElementById("show-palette");
+      var stepButtons = document.querySelectorAll("#steps button");
 
       var loadedImage = null;
-      /* Neutral placeholder until the backend returns a real palette — the page
-         must never imply a recommendation it has not actually computed. */
-      var currentColor = "#D8D0C4";
-      var currentColorName = "—";
+      /* Null until the backend returns a real palette — the page must never
+         imply a recommendation it has not actually computed. */
+      var currentColor = null;
+      var currentColorName = "";
       var recommendation = null;
 
       /* Normalized (0-1) wall polygons returned by the backend. Empty means we
@@ -553,6 +529,13 @@
       var referenceObjectUrl = null;
       var lastRoomBlob = null;
       var lastRoomFilename = null;
+
+      /* Only the newest scan and palette request may update the page. */
+      var scanId = 0;
+      var paletteId = 0;
+      var wallFound = false;
+      var currentStep = 1;
+      var paletteSeen = false;
 
       /* Category key -> the phrase used when telling the user what was applied.
          Mirrors CATEGORY_BIAS in backend/color_recommender.py. */
@@ -578,6 +561,76 @@
 
       function clearStatus() {
         statusBox.style.display = "none";
+      }
+
+      function setWallStatus() {
+        if (wallFound) clearStatus();
+        else setStatus("No wall found. Try a photo with more of the wall in frame.", "error");
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Steps                                                               */
+      /* ------------------------------------------------------------------ */
+
+      /* Steps 2 and 3 open once there is a photo to work on. */
+      function renderSteps() {
+        var ready = !!loadedImage;
+        var open = [true, ready || !!photoName.textContent, ready];
+        var done = [ready, paletteSeen, false];
+        Array.prototype.forEach.call(stepButtons, function (button, i) {
+          var isCurrent = i + 1 === currentStep;
+          button.disabled = !open[i];
+          button.classList.toggle("is-done", done[i] && !isCurrent);
+          if (isCurrent) button.setAttribute("aria-current", "step");
+          else button.removeAttribute("aria-current");
+        });
+        showPaletteBtn.disabled = !ready;
+
+        var set = (referenceFile ? 1 : 0) + (categorySelect.value !== "none" ? 1 : 0);
+        preferencesNote.textContent = set ? set + " set" : "Optional";
+      }
+
+      function showStep(step) {
+        currentStep = step;
+        if (step === 3) paletteSeen = true;
+        Array.prototype.forEach.call(document.querySelectorAll("[data-pane]"), function (pane) {
+          pane.hidden = pane.getAttribute("data-pane") !== String(step);
+        });
+        renderSteps();
+      }
+
+      Array.prototype.forEach.call(stepButtons, function (button) {
+        button.addEventListener("click", function () {
+          showStep(Number(button.getAttribute("data-step")));
+        });
+      });
+      showPaletteBtn.addEventListener("click", function () {
+        showStep(3);
+        stepButtons[2].focus(); // the button just pressed is now hidden
+      });
+
+      /** Forget the previous photo, so its palette never sits beside a new one. */
+      function startScan(name) {
+        loadedImage = null;
+        lastRoomBlob = null;
+        paletteSeen = false;
+        wallPolygons = [];
+        wallFound = false;
+        photoName.textContent = name;
+        currentColor = null;
+        paletteId++;
+        clearPalette("Working out your palette…", "");
+        showStep(2);
+        return ++scanId;
+      }
+
+      function clearPalette(title, message) {
+        paletteRow.innerHTML = "";
+        primaryChip.style.background = "";
+        primaryLabel.textContent = title;
+        primaryDesc.textContent = message;
+        colorNote.textContent = "";
+        contextNote.textContent = "";
       }
 
       /* ------------------------------------------------------------------ */
@@ -654,15 +707,13 @@
           referenceClear.style.display = "inline";
           referenceBtn.textContent = "Change Reference";
           referenceHint.textContent =
-            "Using " + referenceFile.name + " — its colour will lead the palette.";
+            "Using " + referenceFile.name + ". Its colour will lead the palette.";
         } else {
           referenceThumb.removeAttribute("src");
           referenceThumb.style.display = "none";
           referenceClear.style.display = "none";
           referenceBtn.textContent = "Choose Reference";
-          referenceHint.textContent =
-            "A mood or style shot, not another photo of this wall. Its colour " +
-            "leads the palette; the room photo adjusts it.";
+          referenceHint.textContent = "A style photo, not another photo of this wall.";
         }
 
         refreshRecommendations();
@@ -671,27 +722,22 @@
       categorySelect.addEventListener("change", refreshRecommendations);
 
       /* Re-derive the palette from the room photo already on screen. No-op
-         before the first upload — these inputs are meant to be set either
-         before or after choosing a photo, and neither order should surprise. */
+         before the first scan finishes; that scan reads these inputs itself. */
       function refreshRecommendations() {
+        renderSteps();
         if (!lastRoomBlob) return;
-        setStatus("Updating the palette…", "busy");
-        requestRecommendations(lastRoomBlob, lastRoomFilename).then(function (ok) {
-          if (!ok) {
-            setStatus("Could not update the palette. The previous suggestion no longer applies.", "error");
-            return;
-          }
-          setStatus("Palette updated.", "ok");
-          setTimeout(clearStatus, 2500);
-        });
+        requestRecommendations(lastRoomBlob, lastRoomFilename);
       }
 
       /* Grab a single still off the robot's webcam and segment it server-side. */
       cameraBtn.addEventListener("click", function () {
+        var before = scanId;
         setStatus("Capturing a frame from the camera…", "busy");
         window.AURA.apiFetch("/api/capture", { timeoutMs: 30000 })
           .then(function (data) {
+            if (before !== scanId) return; // a photo was chosen meanwhile
             if (!data.success) throw new Error(data.error || "Capture failed.");
+            startScan("Camera photo");
             applySegmentation(data);
             // No File here — rebuild one from the frame the backend returned.
             requestRecommendations(
@@ -711,12 +757,9 @@
           return;
         }
 
-        // Show the local preview straight away so the UI responds instantly,
-        // then replace it with the backend's copy once inference returns.
+        var scan = startScan(file.name);
         var objectUrl = URL.createObjectURL(file);
-        originalImg.src = objectUrl;
-        compareSection.style.display = "block";
-        setStatus("Running YOLOv8 segmentation on " + file.name + "…", "busy");
+        setStatus("Finding the wall…", "busy");
 
         var formData = new FormData();
         formData.append("image", file);
@@ -728,6 +771,7 @@
           timeoutMs: 60000
         })
           .then(function (data) {
+            if (scan !== scanId) return;
             if (!data.success) throw new Error(data.error || "Segmentation failed.");
             applySegmentation(data);
             // Second pass: the palette is derived from the non-wall regions, so
@@ -735,7 +779,7 @@
             requestRecommendations(file, file.name);
           })
           .catch(function (err) {
-            handleFailure(err, objectUrl);
+            if (scan === scanId) handleFailure(err, objectUrl);
           });
       }
 
@@ -756,29 +800,31 @@
         renderDetections(data);
 
         maskedCaption.textContent = data.wall_detected
-          ? "YOLOv8 segmentation mask — paintable wall in green, non-paintable regions in amber"
-          : "YOLOv8 segmentation — no wall region detected in this image";
+          ? "Paintable wall in green, everything else in amber."
+          : "No wall region detected in this photo.";
+        document.getElementById("fallback-warning").hidden = !data.using_fallback_model;
+        wallFound = data.wall_detected;
 
         // Reload the source image from the returned base64 so the tint preview
         // is pixel-aligned with the coordinates the mask polygons refer to.
+        loadPhoto(originalImg.src);
+
+        setWallStatus();
+      }
+
+      function loadPhoto(src) {
+        var scan = scanId;
         var img = new Image();
         img.onload = function () {
+          if (scan !== scanId) return;
           loadedImage = img;
           canvas.width = img.naturalWidth;
           canvas.height = img.naturalHeight;
           drawTint(currentColor);
-          compareSection.style.display = "block";
-          recommendationSection.style.display = "block";
+          drawThumbnails();
+          renderSteps();
         };
-        img.src = originalImg.src;
-
-        if (data.wall_detected) {
-          var pct = Math.round((data.wall_confidence || 0) * 100);
-          setStatus("Wall detected — " + pct + "% confidence", "ok");
-          setTimeout(clearStatus, 3500);
-        } else {
-          setStatus("No wall region detected. Try a photo with more of the wall in frame.", "error");
-        }
+        img.src = src;
       }
 
       function handleFailure(err, objectUrl) {
@@ -788,25 +834,15 @@
         // Degrade honestly: still show the photo and let the user try colors,
         // but tint the whole frame and say the mask is missing.
         wallPolygons = [];
-        detectionSummary.innerHTML = '<span class="badge badge-error">Backend unavailable</span>';
+        detectionSummary.innerHTML = '<span class="badge badge-error">Detection failed</span>';
         detectionList.innerHTML = "";
         inferenceMeta.textContent = "";
-        paletteRow.innerHTML = "";
-        primaryLabel.textContent = "Palette unavailable";
-        primaryDesc.textContent = "Colour recommendations need the backend.";
-        contextNote.textContent = "";
+        clearPalette("Palette unavailable", "Neutrals and Custom color still work.");
         maskedImg.removeAttribute("src");
-        maskedCaption.textContent = "Segmentation unavailable — backend not reachable";
+        maskedCaption.textContent = "No mask: wall detection did not run.";
 
-        var img = new Image();
-        img.onload = function () {
-          loadedImage = img;
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          drawTint(currentColor);
-          recommendationSection.style.display = "block";
-        };
-        img.src = objectUrl;
+        originalImg.src = objectUrl;
+        loadPhoto(objectUrl);
       }
 
       function renderDetections(data) {
@@ -879,11 +915,27 @@
 
       function drawTint(hexColor) {
         if (!loadedImage) return;
-        var w = canvas.width;
-        var h = canvas.height;
+        paintWall(ctx, canvas.width, canvas.height, hexColor);
+        tintCaption.textContent = !hexColor ? "" : wallPolygons.length
+          ? "In " + currentColorName
+          : "In " + currentColorName + ". No wall outline, so the whole photo is tinted.";
+      }
 
+      /** The wall in each suggested colour, on the palette buttons. */
+      function drawThumbnails() {
+        if (!loadedImage) return;
+        Array.prototype.forEach.call(paletteRow.querySelectorAll(".palette-chip"), function (chip) {
+          var thumb = chip.querySelector("canvas");
+          thumb.width = 320;
+          thumb.height = Math.round(320 * loadedImage.naturalHeight / loadedImage.naturalWidth);
+          paintWall(thumb.getContext("2d"), thumb.width, thumb.height, chip.getAttribute("data-color"));
+        });
+      }
+
+      function paintWall(ctx, w, h, hexColor) {
         ctx.clearRect(0, 0, w, h);
         ctx.drawImage(loadedImage, 0, 0, w, h);
+        if (!hexColor) return;
 
         ctx.save();
 
@@ -904,11 +956,6 @@
             ctx.closePath();
           });
           ctx.clip();
-          tintCaption.textContent =
-            "Preview — " + currentColorName + " applied to the detected wall region";
-        } else {
-          tintCaption.textContent =
-            "Preview — no wall mask available, tint applied to the whole frame";
         }
 
         // Multiply keeps the wall's shading and texture visible under the new
@@ -945,13 +992,13 @@
         return new Blob([bytes], { type: mime || "image/jpeg" });
       }
 
-      /** Resolves true on success, false on failure — the tuning inputs re-run
-          this and need to know whether to report an update or an error. */
       function requestRecommendations(blob, filename) {
         // Remember the room frame so a later change to the reference image or
         // the category can re-derive the palette without a second upload.
         lastRoomBlob = blob;
         lastRoomFilename = filename;
+        var request = ++paletteId;
+        if (wallFound) setStatus("Working out your palette…", "busy");
 
         var formData = new FormData();
         formData.append("image", blob, filename || "frame.jpg");
@@ -968,16 +1015,17 @@
           timeoutMs: 60000
         })
           .then(function (data) {
+            if (request !== paletteId) return;
             if (!data.success) throw new Error(data.error || "Colour recommendation failed.");
             applyRecommendations(data);
-            return true;
+            setWallStatus();
           })
           .catch(function (err) {
-            paletteRow.innerHTML = "";
-            primaryLabel.textContent = "Palette unavailable";
-            primaryDesc.textContent = err.message;
-            contextNote.textContent = "";
-            return false;
+            if (request !== paletteId) return;
+            currentColor = null;
+            drawTint(null);
+            clearPalette("Palette unavailable", "Neutrals and Custom color still work.");
+            setStatus("Could not work out a palette. " + err.message, "error");
           });
       }
 
@@ -1008,18 +1056,21 @@
         paletteRow.innerHTML = chips
           .map(function (chip) {
             return (
-              '<button class="palette-chip' + (chip.isRecommended ? " is-selected" : "") +
+              '<button type="button" class="palette-chip' + (chip.isRecommended ? " is-selected" : "") +
               '" data-color="' + chip.hex + '"' +
               ' data-name="' + chip.name.replace(/"/g, "&quot;") + '"' +
               ' data-note="' + (chip.note || "").replace(/"/g, "&quot;") + '"' +
               ' data-recommended="' + (chip.isRecommended ? "1" : "0") + '"' +
               ' title="' + chip.hex + '">' +
-              '<span class="swatch" style="background: ' + chip.hex + ';"></span>' +
-              '<span class="name">' + chip.name + (chip.isRecommended ? " ★" : "") + "</span>" +
+              '<canvas class="swatch" style="background: ' + chip.hex + ';"></canvas>' +
+              '<span class="name">' + chip.name + "</span>" +
+              (chip.isRecommended ? '<span class="chip-tag">Recommended</span>' : "") +
               "</button>"
             );
           })
           .join("");
+
+        drawThumbnails();
 
         // Auto-apply the recommendation to the preview.
         selectColor(data.recommended.hex, data.recommended.name, data.recommended.description, true);
@@ -1085,16 +1136,18 @@
         currentColorName = name;
 
         primaryChip.style.background = hex;
-        primaryLabel.textContent =
-          (isRecommended ? "Recommended: " : "Selected: ") + name + " " + hex;
-        primaryDesc.textContent = note || "";
+        primaryLabel.textContent = name;
+        primaryDesc.textContent = (name.indexOf(hex) < 0 ? hex : "") + (isRecommended ? " · Recommended" : "");
+        colorNote.textContent = note || "";
 
         // Selection is exclusive across BOTH rows — otherwise picking a neutral
         // would leave the AI chip still looking selected.
         Array.prototype.forEach.call(
           document.querySelectorAll("#palette-row .palette-chip, #neutral-row .palette-chip"),
           function (el) {
-            el.classList.toggle("is-selected", el.getAttribute("data-color") === hex);
+            var on = el.getAttribute("data-color") === hex;
+            el.classList.toggle("is-selected", on);
+            el.setAttribute("aria-pressed", String(on));
           }
         );
 
@@ -1134,6 +1187,14 @@
       var customHexInput = document.getElementById("custom-hex");
       var customApply = document.getElementById("custom-apply");
       var customHint = document.getElementById("custom-hint");
+      var customPicker = document.getElementById("custom-picker");
+      var customToggle = document.getElementById("custom-toggle");
+
+      customToggle.addEventListener("click", function () {
+        customPicker.hidden = !customPicker.hidden;
+        customToggle.setAttribute("aria-expanded", String(!customPicker.hidden));
+        if (!customPicker.hidden) customPicker.scrollIntoView({ block: "nearest" });
+      });
 
       var WHEEL_SIZE = wheelCanvas.width;
       var WHEEL_R = WHEEL_SIZE / 2;
@@ -1308,15 +1369,15 @@
           customHint.textContent = "Enter a valid hex code, e.g. #FF5733.";
           return;
         }
-        if (!loadedImage) {
-          customHint.textContent = "Upload a photo first — there is no wall to tint yet.";
-          return;
-        }
-        selectColor(hex, "Custom " + hex, "Manually chosen colour.", false);
-        customHint.textContent = "Applied " + hex + " to the detected wall region.";
+        selectColor(hex, hex, "Your own colour, not an AI suggestion.", false);
+        customHint.textContent = "";
       });
 
       setCustomFromHex("#6B7FD4");
+
+      /* The templates view hands a group over with "Scan my room". */
+      document.addEventListener("aura:scan", function () { showStep(loadedImage ? 3 : 1); });
+      renderSteps();
     })();
   </script>
   <script>
@@ -1343,6 +1404,8 @@
         body.classList.toggle("is-templates", templates);
         modeScan.classList.toggle("is-active", !templates);
         modeTemplates.classList.toggle("is-active", templates);
+        modeScan.setAttribute("aria-pressed", String(!templates));
+        modeTemplates.setAttribute("aria-pressed", String(templates));
         if (templates && !data) load();
       }
 
@@ -1361,7 +1424,7 @@
 
       function renderTabs() {
         tabs.innerHTML = data.templates.map(function (t) {
-          return '<button class="btn btn-secondary" type="button" role="tab" data-cat="' +
+          return '<button class="btn btn-secondary" type="button" data-cat="' +
             esc(t.category) + '">' + esc(t.audience.split(" — ")[0] === "General" ? "General" : t.audience) + "</button>";
         }).join("");
         Array.prototype.forEach.call(tabs.querySelectorAll("button"), function (b) {
@@ -1375,7 +1438,7 @@
         Array.prototype.forEach.call(tabs.querySelectorAll("button"), function (b) {
           var on = b.getAttribute("data-cat") === t.category;
           b.classList.toggle("is-active", on);
-          b.setAttribute("aria-selected", on ? "true" : "false");
+          b.setAttribute("aria-pressed", on ? "true" : "false");
         });
 
         var swatches = t.swatches.map(function (s) {
@@ -1392,17 +1455,20 @@
         }).join("");
 
         var photos = t.photos.map(function (p) {
+          return '<figure><img src="' + esc(p.src) + '" alt="' + esc(p.caption) + '" loading="lazy" />' +
+            "<figcaption>Example: " + esc(p.caption) + "</figcaption></figure>";
+        }).join("");
+
+        var credits = t.photos.map(function (p) {
           var licence = p.license_url
             ? '<a href="' + esc(p.license_url) + '" target="_blank" rel="noopener">' + esc(p.license) + "</a>"
             : esc(p.license);
-          return '<figure><img src="' + esc(p.src) + '" alt="' + esc(p.caption) + '" loading="lazy" />' +
-            "<figcaption>Example: " + esc(p.caption) +
-            '<span class="credit">' + esc(p.credit.split(" — ")[0]) + " · " + licence + " · " +
-            '<a href="' + esc(p.source) + '" target="_blank" rel="noopener">source</a></span></figcaption></figure>';
+          return "<li>" + esc(p.caption) + " " + esc(p.credit.split(" — ")[0]) + " · " + licence + " · " +
+            '<a href="' + esc(p.source) + '" target="_blank" rel="noopener">source</a></li>';
         }).join("");
 
         var caveats = t.caveats.length
-          ? '<ul class="template-caveats">' + t.caveats.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>"
+          ? '<h2>Limits</h2><ul>' + t.caveats.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>"
           : "";
 
         var sources = t.sources.map(function (s) {
@@ -1412,18 +1478,17 @@
 
         target.innerHTML =
           '<div class="template-head"><h2>' + esc(t.name) + "</h2>" +
-          '<span class="template-audience">' + esc(t.audience) + "</span>" +
-          '<span class="badge badge-info">' + esc(t.label) + "</span></div>" +
+          '<span class="template-label">' + esc(t.label) + "</span>" +
+          '<button class="btn btn-primary" type="button" id="template-scan">Scan my room for this group</button></div>' +
           '<p class="template-summary">' + esc(t.summary) + "</p>" +
           '<div class="template-mat">' + swatches + "</div>" +
-          '<ul class="template-why">' + why + "</ul>" +
           '<div class="template-photos">' + photos + "</div>" +
+          '<details class="details"><summary>Details</summary>' +
+          '<h2>Why these colours</h2><ul class="template-why">' + why + "</ul>" +
           caveats +
-          '<details class="template-sources"><summary>Sources (' + t.sources.length + ")</summary><ol>" + sources + "</ol></details>" +
-          '<p class="template-disclaimer">' + esc(data.disclaimer) +
-          " Example photos show a colour family; they are not AURA output.</p>" +
-          '<div class="btn-row" style="margin-top: 18px;"><button class="btn btn-primary" type="button" id="template-scan">' +
-          "Scan my room for this group</button></div>";
+          "<p>" + esc(data.disclaimer) + " Example photos show a colour family; they are not AURA output.</p>" +
+          "<h2>Sources</h2><ol>" + sources + "</ol>" +
+          "<h2>Photo credits</h2><ul>" + credits + "</ul></details>";
 
         document.getElementById("template-scan").addEventListener("click", function () {
           if (categorySelect) {
@@ -1431,7 +1496,9 @@
             categorySelect.dispatchEvent(new Event("change"));
           }
           setMode(false);
+          document.dispatchEvent(new Event("aura:scan"));
           window.scrollTo({ top: 0, behavior: "smooth" });
+          modeScan.focus();
         });
       }
 

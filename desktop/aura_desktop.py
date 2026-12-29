@@ -239,11 +239,11 @@ class Shell:
 
 PAGE_STYLE = (
     "body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;"
-    "background:#0A1628;color:#E2E8F0;font-family:'Segoe UI',sans-serif}"
+    "background:#F6F4F0;color:#2A2522;font-family:'Segoe UI',sans-serif}"
     ".box{max-width:620px;padding:32px;text-align:center}"
-    "h1{font-size:28px;letter-spacing:.2em;margin:0 0 12px}"
-    "p{color:#94A3B8;line-height:1.5}"
-    "code{background:#0F1E3A;padding:2px 6px;border-radius:4px;color:#E2E8F0}"
+    "h1{font:700 32px Georgia,serif;letter-spacing:.04em;margin:0 0 12px}"
+    "p{color:#6F665D;line-height:1.5}"
+    "code{background:#E3E2DF;padding:2px 6px;border-radius:4px;color:#2A2522}"
 )
 
 
@@ -348,7 +348,7 @@ def main() -> int:
         width=1360,
         height=860,
         min_size=(1024, 680),
-        background_color="#0A1628",
+        background_color="#F6F4F0",
         text_select=True,
     )
 

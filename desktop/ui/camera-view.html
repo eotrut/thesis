@@ -4,249 +4,213 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Camera View — AURA</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-page="camera-view">
+<body data-page="camera-view" class="is-workspace">
 
   <div id="navbar"></div>
 
   <main>
-    <div class="container">
-      <div class="page-header">
-        <h1>Camera View</h1>
-        <p>Check what AURA sees as wall, fix the mask if needed, then plan the spray path.</p>
-      </div>
+    <p class="notice-banner" id="model-warning" role="alert" hidden>
+      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg>
+      <span id="model-warning-text"></span>
+    </p>
 
-      <div class="mode-tabs">
-        <button class="btn btn-secondary is-active" id="mode-live">Live Feed</button>
-        <button class="btn btn-secondary" id="mode-upload">Upload / Playback</button>
-        <button class="btn btn-secondary" id="mode-toolpath">Toolpath</button>
-      </div>
-
-      <!-- Live Feed Mode -->
-      <section id="live-mode" class="section" style="padding-top: 0;">
-        <div class="card">
-          <div class="overlay-toggles" id="live-source-row" style="margin-bottom: 12px; align-items: center;">
-            <label for="live-source" class="status-label" style="margin: 0 8px 0 0;">Camera</label>
-            <select id="live-source" class="btn btn-secondary">
-              <option value="browser">Laptop / USB camera (picked in the app)</option>
-              <option value="server">Backend camera (opened by the AURA engine)</option>
-            </select>
-            <select id="live-device" class="btn btn-secondary" style="margin-left: 8px;"></select>
+    <!-- Live Feed -->
+    <section id="live-mode" class="workspace" hidden>
+      <div class="page-bar"><h1>Live Feed</h1></div>
+      <div class="work">
+        <div class="stage" id="live-panel">
+          <div class="video-placeholder" id="live-placeholder">
+            <span class="pulse-dot"></span>
+            <p id="live-placeholder-text">Connecting to camera…</p>
           </div>
-
-          <div class="video-panel" data-group="live" id="live-panel">
-            <div class="video-placeholder" id="live-placeholder">
-              <span class="pulse-dot"></span>
-              <p id="live-placeholder-text">Connecting to camera…</p>
-            </div>
-            <!-- MJPEG stream from the Python backend. The segmentation mask is
-                 rendered server-side and burned into each frame, so no SVG
-                 overlay is needed here. -->
-            <img id="live-stream" alt="Live segmented camera feed" style="display: none;" />
-          </div>
-
-          <div class="overlay-toggles" data-toggle-group="live">
-            <button class="btn btn-toggle btn-secondary is-active" data-overlay="pre">Original</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="during">Wall only</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="post">Wall + obstacles</button>
-          </div>
-
-          <div class="overlay-legend">
-            <span><span class="swatch-dot" style="background:#94A3B8;"></span>Original — camera feed, no mask</span>
-            <span><span class="swatch-dot" style="background:#22C55E;"></span>Wall only — what can be painted, in green</span>
-            <span><span class="swatch-dot" style="background:#EAB308;"></span>Wall + obstacles — adds what to avoid, in amber</span>
-          </div>
-
-          <p class="demo-note" id="live-meta"></p>
+          <!-- The mask is rendered server-side and burned into each frame, so
+               no overlay is needed here. -->
+          <img class="stage-media" id="live-stream" alt="Live camera feed" style="display: none;" />
         </div>
-      </section>
 
-      <!-- Upload / Playback Mode -->
-      <section id="upload-mode" class="section" style="padding-top: 0; display: none;">
-        <div class="card">
-          <div id="upload-prompt">
-            <p class="upload-label">Choose a wall photo or clip to review</p>
-            <input type="file" id="playback-input" accept="image/*,video/*" />
+        <aside class="insp">
+          <section id="live-source-row">
+            <h2><label for="live-source">Camera</label></h2>
+            <select id="live-source" class="select">
+              <option value="browser">Laptop / USB camera</option>
+              <option value="server">Backend camera</option>
+            </select>
+            <select id="live-device" class="select" aria-label="Which camera"></select>
+          </section>
+          <section>
+            <h2>View</h2>
+            <div class="seg is-stacked" role="group" aria-label="View" data-toggle-group="live">
+            <button class="is-active" type="button" aria-pressed="true" data-overlay="pre">Original</button>
+            <button type="button" aria-pressed="false" data-overlay="during">Wall only</button>
+            <button type="button" aria-pressed="false" data-overlay="post">Wall + obstacles</button>
           </div>
+            <ul class="key" id="live-key" hidden>
+            <li><i class="is-area" style="--c: #22C55E"></i>Can be painted</li>
+            <li data-avoid><i class="is-area" style="--c: #EAB308"></i>Avoid</li>
+          </ul>
+          </section>
+          <details class="details">
+            <summary>Details</summary>
+            <p id="live-meta"></p>
+          </details>
+        </aside>
+      </div>
+    </section>
 
-          <div class="inference-status" id="upload-status" style="display: none;">
+    <!-- Upload / Playback -->
+    <section id="upload-mode" class="workspace" hidden>
+      <div class="page-bar">
+        <h1>Upload / Playback</h1>
+        <span class="photo-name" id="upload-name"></span>
+        <button class="btn btn-secondary" id="upload-choose" type="button" data-choose hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#image"></use></svg>Choose file</button>
+        <input type="file" id="playback-input" accept="image/*,video/*" style="display: none;" />
+      </div>
+      <div class="work">
+        <div class="stage" id="upload-panel">
+          <div class="stage-empty" id="upload-prompt">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#image"></use></svg>
+            <p>Choose a wall photo or clip to review.</p>
+            <button class="btn btn-primary" type="button" data-choose>Choose file</button>
+          </div>
+        </div>
+
+        <aside class="insp" id="upload-controls" hidden>
+          <div class="inference-status" id="upload-status" role="status" style="display: none;">
             <span class="pulse-dot" id="upload-status-dot"></span>
             <span id="upload-status-text"></span>
           </div>
-
-          <div class="video-panel" data-group="upload" id="upload-panel" style="display: none; margin-top: 18px;">
-            <!-- Still images: the backend returns the mask burned into the frame.
-                 Videos: no server-side video pipeline exists yet, so the SVG
-                 placeholder overlays below are kept for clips only. -->
-            <div class="overlay-mask" data-overlay="pre" data-video-only="true">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                <polygon points="12,16 74,11 80,90 8,86" fill="#2563EB" fill-opacity="0.5" stroke="#2563EB" stroke-width="1" />
-              </svg>
+          <p class="insp-note" id="upload-clip-note" hidden>Clips play without a mask. AURA can only check photos for now.</p>
+          <section id="upload-toggles">
+            <h2>View</h2>
+            <div class="seg is-stacked" role="group" aria-label="View" data-toggle-group="upload">
+            <button class="is-active" type="button" aria-pressed="true" data-overlay="pre">Original</button>
+            <button type="button" aria-pressed="false" data-overlay="during">Wall only</button>
+            <button type="button" aria-pressed="false" data-overlay="post">Wall + obstacles</button>
+          </div>
+            <ul class="key" id="upload-legend" hidden>
+            <li><i class="is-area" style="--c: #22C55E"></i>Can be painted</li>
+            <li data-avoid><i class="is-area" style="--c: #EAB308"></i>Avoid</li>
+          </ul>
+          </section>
+          <!-- The same corrected mask is used by the Toolpath tab: one
+               correction per image, not one per view. -->
+          <section id="upload-correct-row" style="display: none;">
+            <h2>Mask</h2>
+            <div class="btn-pair">
+              <button class="btn btn-secondary" id="upload-correct" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"></use></svg>Correct mask</button>
+              <button class="btn btn-secondary" id="upload-correct-reset" type="button" aria-label="Discard correction" disabled>Discard</button>
             </div>
-            <div class="overlay-mask" data-overlay="during" data-video-only="true">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                <polygon points="12,16 74,11 80,90 8,86" fill="#EAB308" fill-opacity="0.5" stroke="#EAB308" stroke-width="1" />
-              </svg>
-            </div>
-            <div class="overlay-mask" data-overlay="post" data-video-only="true">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                <polygon points="12,16 74,11 80,90 8,86" fill="#22C55E" fill-opacity="0.5" stroke="#22C55E" stroke-width="1" />
-              </svg>
-            </div>
+            <p class="correction-note" id="upload-correction-note" style="display: none;"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"></use></svg>Mask corrected by hand</p>
+          </section>
+          <details class="details" id="upload-details">
+            <summary>Details</summary>
+            <p id="upload-meta"></p>
+            <p id="upload-correction-detail"></p>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Toolpath -->
+    <section id="toolpath-mode" class="workspace" hidden>
+      <div class="page-bar">
+        <h1>Toolpath</h1>
+        <span class="photo-name" id="toolpath-name"></span>
+        <button class="btn btn-secondary" id="toolpath-choose" type="button" data-choose hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#image"></use></svg>Choose photo</button>
+        <input type="file" id="toolpath-input" accept="image/*" style="display: none;" />
+      </div>
+      <div class="work">
+        <div class="stage" id="toolpath-stage">
+          <div class="stage-empty" id="toolpath-prompt">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#image"></use></svg>
+            <p>Choose a wall photo to plan the spray path.</p>
+            <button class="btn btn-primary" type="button" data-choose>Choose photo</button>
           </div>
-
-          <div class="overlay-toggles" data-toggle-group="upload" id="upload-toggles" style="display: none;">
-            <button class="btn btn-toggle btn-secondary is-active" data-overlay="pre">Original</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="during">Wall only</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="post">Wall + obstacles</button>
+          <p class="pick-hint" id="tp-pick-hint" role="status" style="display: none;"></p>
+          <div class="toolpath-panel" id="toolpath-panel" style="display: none;">
+            <canvas id="toolpath-canvas" width="960" height="960" role="img" aria-label="Spray path over the wall photo"></canvas>
           </div>
-
-          <div class="overlay-legend" id="upload-legend" style="display: none;">
-            <span><span class="swatch-dot" style="background:#94A3B8;"></span>Original — the photo, no mask</span>
-            <span><span class="swatch-dot" style="background:#22C55E;"></span>Wall only — what can be painted, in green</span>
-            <span><span class="swatch-dot" style="background:#EAB308;"></span>Wall + obstacles — adds what to avoid, in amber</span>
-          </div>
-
-          <!-- Manual mask correction. The same corrected mask is used by the
-               Toolpath tab — one correction per image, not one per view. -->
-          <div class="btn-row" id="upload-correct-row" style="display: none; margin-top: 16px;">
-            <button class="btn btn-secondary" id="upload-correct" type="button">✎ Correct mask</button>
-            <button class="btn btn-secondary" id="upload-correct-reset" type="button" disabled>
-              Discard correction
-            </button>
-          </div>
-
-          <p class="correction-note" id="upload-correction-note" style="display: none;"></p>
-
-          <p class="demo-note" id="upload-meta"></p>
+          <ul class="key" id="toolpath-legend" hidden>
+            <li id="tp-key-paint"><i style="--c: #22C55E"></i>Painting</li>
+            <li id="tp-key-travel"><i style="--c: #F43F5E"></i>Moving</li>
+            <li id="tp-key-avoid"><i class="is-area" style="--c: #EAB308"></i>Avoid</li>
+            <li id="tp-reach-legend"><i class="is-box" style="--c: #38BDF8"></i>Robot's reach</li>
+          </ul>
         </div>
-      </section>
 
-      <!-- Toolpath Mode -->
-      <section id="toolpath-mode" class="section" style="padding-top: 0; display: none;">
-        <div class="notice-banner" id="toolpath-calibration-banner" style="margin-bottom: 20px;">
-          <span id="toolpath-calibration-icon">⚠️</span>
-          <span id="toolpath-calibration-note">
-            Load a photo, then click its four tape markers. Until you do, sizes are only a
-            rough guess and the plan is not safe to run.
-          </span>
-        </div>
-
-        <div class="card">
-          <div id="toolpath-prompt">
-            <p class="upload-label">Choose a wall photo to plan the spray path</p>
-            <input type="file" id="toolpath-input" accept="image/*" />
-          </div>
-
-          <div class="inference-status" id="toolpath-status" style="display: none;">
+        <aside class="insp" id="toolpath-controls" hidden>
+          <div class="inference-status" id="toolpath-status" role="status" style="display: none;">
             <span class="pulse-dot" id="toolpath-status-dot"></span>
             <span id="toolpath-status-text"></span>
           </div>
-
-          <div class="toolpath-panel" id="toolpath-panel" style="display: none; margin-top: 18px;">
-            <canvas id="toolpath-canvas" width="960" height="960"></canvas>
+          <div class="notice-banner" id="toolpath-calibration-banner" hidden>
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg>
+            <span id="toolpath-calibration-note"></span>
           </div>
 
-          <p class="pick-hint" id="tp-pick-hint" style="display: none;"></p>
-
-          <div class="overlay-legend" id="toolpath-legend" style="display: none;">
-            <span><span class="swatch-dot" style="background:#22C55E;"></span>Paint pass — spray on (G1)</span>
-            <span><span class="swatch-dot" style="background:#F43F5E;"></span>Travel move — spray off (G0)</span>
-            <span><span class="swatch-dot" style="background:#EAB308;"></span>Non-paintable region — routed around</span>
-            <span id="tp-reach-legend"><span class="swatch-dot" style="background:#38BDF8;"></span>Robot's reach from this position</span>
-          </div>
-
-          <p class="demo-note" id="toolpath-meta"></p>
-
-          <!-- Manual mask correction. This is the half that matters: a region
-               the model missed here becomes G-code the gantry actually sprays,
-               or fails to. Opens the same editor as the Upload tab and patches
-               the same mask, so a correction drawn there is already applied
-               when this view plans. -->
-          <div class="btn-row" id="toolpath-correct-row" style="display: none; margin-top: 16px;">
-            <button class="btn btn-secondary" id="toolpath-correct" type="button">✎ Correct mask</button>
-            <button class="btn btn-secondary" id="toolpath-correct-reset" type="button" disabled>
-              Discard correction
-            </button>
-          </div>
-
-          <p class="correction-note" id="toolpath-correction-note" style="display: none;"></p>
-
-          <!-- Corner-marker calibration. The four clicked points are image
-               pixels; the marker size below says how far apart they really are.
-               That sets the scale. How far the gantry can reach is separate:
-               the backend clips the plan to AURA_TRAVEL_*_MM. -->
-          <div class="calibration-block" id="toolpath-calibration" style="display: none;">
-            <h4>Calibrate with the tape markers</h4>
-            <p class="demo-note" style="margin-top: 0;">
-              Click the centre of each marker, starting at the top left and going clockwise.
-              The size is the real distance between markers, measured with a tape. It can be
-              bigger than the robot's reach; the plan is cut to fit.
-            </p>
-
-            <div class="field-row">
-              <label for="tp-envelope-w">Marker width (mm)</label>
-              <input type="number" id="tp-envelope-w" value="1371.6" min="1" step="any" />
-              <label for="tp-envelope-h">Marker height (mm)</label>
-              <input type="number" id="tp-envelope-h" value="2743.2" min="1" step="any" />
+          <section id="toolpath-gcode-card" style="display: none;">
+            <p class="result-label" id="tp-area-label">Paintable area</p>
+            <p class="result-value" id="tp-area">—</p>
+            <button class="btn btn-primary btn-block" id="tp-download" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#down"></use></svg>Download .gcode</button>
+            <!-- Not an error: the X rail is shorter than most walls by design, so
+                 this is the prompt to reposition and run the next section. -->
+            <div class="notice-banner" id="tp-clip-notice" style="display: none;">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#slide"></use></svg>
+              <p><strong id="tp-clip-text"></strong> Slide the robot over, calibrate and plan again.</p>
             </div>
+          </section>
 
-            <div class="btn-row" style="margin-top: 14px;">
-              <button class="btn btn-secondary" id="tp-pick" type="button">Pick corners</button>
-              <button class="btn btn-secondary" id="tp-clear" type="button" disabled>Clear</button>
-              <button class="btn btn-primary" id="tp-replan" type="button" disabled>Plan with these corners</button>
+          <!-- The four clicked points are image pixels; the marker size says how
+               far apart they really are. That sets the scale. How far the gantry
+               can reach is separate: the backend clips to AURA_TRAVEL_*_MM. -->
+          <section id="toolpath-calibration" style="display: none;">
+            <h2>Tape markers<span class="state is-ok" id="tp-calibrated" hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Calibrated</span></h2>
+            <div class="btn-pair">
+              <label for="tp-envelope-w">Width (mm)
+                <input type="number" id="tp-envelope-w" value="1371.6" min="1" step="any" /></label>
+              <label for="tp-envelope-h">Height (mm)
+                <input type="number" id="tp-envelope-h" value="2743.2" min="1" step="any" /></label>
+              <button class="btn btn-secondary" id="tp-pick" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#corners"></use></svg><span>Pick corners</span></button>
+              <button class="btn btn-secondary" id="tp-replan" type="button" disabled>Plan again</button>
+              <button class="btn btn-secondary" id="tp-clear" type="button" hidden>Clear corners</button>
             </div>
-          </div>
-        </div>
+            <p class="insp-note" id="tp-skew-note" hidden>If the photo looks skewed, pick the corners again.</p>
+          </section>
 
-        <div class="grid grid-4" id="toolpath-metrics" style="margin-top: 20px; display: none;">
-          <div class="card metric-card">
-            <p class="metric-label">Rows Painted</p>
-            <p class="metric-value" id="tp-rows">—</p>
-            <p class="metric-note" style="font-style: normal;" id="tp-rows-note">Scan rows containing paint</p>
-          </div>
-          <div class="card metric-card">
-            <p class="metric-label">Paintable Area</p>
-            <p class="metric-value" id="tp-area">—</p>
-            <p class="metric-note" style="font-style: normal;">After subtracting obstacles</p>
-          </div>
-          <div class="card metric-card">
-            <p class="metric-label">Paint Travel</p>
-            <p class="metric-value" id="tp-paint">—</p>
-            <p class="metric-note" style="font-style: normal;">Distance with the spray on</p>
-          </div>
-          <div class="card metric-card">
-            <p class="metric-label">Dry Travel</p>
-            <p class="metric-value" id="tp-travel">—</p>
-            <p class="metric-note" style="font-style: normal;" id="tp-efficiency">Repositioning, spray off</p>
-          </div>
-        </div>
+          <!-- This is the half that matters: a region the model missed here
+               becomes G-code the gantry actually sprays, or fails to. -->
+          <section id="toolpath-correct-row" style="display: none;">
+            <h2>Mask</h2>
+            <div class="btn-pair">
+              <button class="btn btn-secondary" id="toolpath-correct" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"></use></svg>Correct mask</button>
+              <button class="btn btn-secondary" id="toolpath-correct-reset" type="button" aria-label="Discard correction" disabled>Discard</button>
+            </div>
+            <p class="correction-note" id="toolpath-correction-note" style="display: none;"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"></use></svg>Mask corrected by hand</p>
+          </section>
 
-        <!-- Shown only when the wall overruns the gantry's reach. Not an error:
-             the X rail is shorter than most walls by design, so this is the
-             prompt to reposition and run the next section. -->
-        <div class="notice-banner" id="tp-clip-notice" style="margin-top: 20px; display: none;">
-          <span>↔️</span>
-          <span id="tp-clip-text"></span>
-        </div>
-
-        <div class="card" id="toolpath-gcode-card" style="margin-top: 20px; display: none;">
-          <div class="btn-row" style="justify-content: space-between; align-items: center;">
-            <h3 style="margin: 0;">Generated G-code</h3>
-            <button class="btn btn-secondary" id="tp-download" type="button">Download .gcode</button>
-          </div>
-          <p class="demo-note" style="margin-top: 8px;">
-            The robot's move list. <code>G0</code> moves dry, <code>G1</code> moves while painting,
-            <code>M3</code>/<code>M5</code> turn the spray on and off. Speed is set on the Arduino.
-          </p>
-          <details class="gcode-details">
-            <summary id="tp-gcode-summary">Show program</summary>
-            <pre class="gcode-listing" id="tp-gcode" tabindex="0"></pre>
+          <details class="details" id="toolpath-metrics" style="display: none;">
+            <summary>Details</summary>
+            <h2>Plan</h2>
+            <dl class="spec-list">
+              <div><dt>Rows</dt><dd id="tp-rows">—</dd><p id="tp-rows-note"></p></div>
+              <div><dt>Paint travel</dt><dd id="tp-paint">—</dd><p>Spray on</p></div>
+              <div><dt>Dry travel</dt><dd id="tp-travel">—</dd><p id="tp-efficiency"></p></div>
+            </dl>
+            <h2>Robot's reach</h2>
+            <p id="tp-reach-note"></p>
+            <p>Up-down travel, safety margin and spray width are provisional until the rig is tested.</p>
+            <h2>Detection</h2>
+            <p id="toolpath-meta"></p>
+            <p id="toolpath-correction-detail"></p>
+            <h2 id="tp-gcode-summary">G-code</h2>
+            <pre class="gcode-listing" id="tp-gcode" tabindex="0" aria-labelledby="tp-gcode-summary"></pre>
           </details>
-        </div>
-      </section>
-    </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <!-- ==================================================================
@@ -256,72 +220,59 @@
        stream with no per-frame correction hook.
        ================================================================== -->
   <div class="mask-editor" id="mask-editor" hidden>
-    <div class="mask-editor-dialog" role="dialog" aria-modal="true"
-         aria-labelledby="mask-editor-title" id="mask-editor-dialog">
-      <div class="mask-editor-head">
-        <h3 id="mask-editor-title">Correct the mask</h3>
-        <button class="btn btn-secondary" id="mask-close" type="button">Close</button>
-      </div>
-
-      <p class="demo-note" style="margin-top: 0;">
-        Green is what will be painted, amber is what will be avoided. Mark a region the
-        model missed with <strong>Add</strong>, or something it wrongly called wall with
-        <strong>Erase</strong>. The preview shows the corrected mask, not your input — an
-        edit that changes nothing (adding over wall the model already found, erasing over
-        bare background) correctly shows nothing.
-        <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Esc</kbd> closes.
-      </p>
-
+    <div class="mask-editor-dialog" role="dialog" aria-modal="true" tabindex="-1"
+         aria-labelledby="mask-editor-title" aria-describedby="mask-editor-help" id="mask-editor-dialog">
       <div class="mask-editor-stage" id="mask-editor-stage">
         <canvas id="mask-canvas" width="960" height="540"></canvas>
-        <div class="mask-editor-loading" id="mask-loading">Loading the model's mask…</div>
+        <div class="mask-editor-loading" id="mask-loading">Finding the wall…</div>
       </div>
 
-      <p class="pick-hint" id="mask-hint" style="display: none;"></p>
-
       <div class="mask-editor-tools">
-        <div class="btn-row">
-          <span class="mask-editor-group-label">Tool</span>
-          <button class="btn btn-toggle btn-secondary is-active" id="mask-tool-brush"
-                  type="button">✎ Brush</button>
-          <button class="btn btn-toggle btn-secondary" id="mask-tool-smart"
-                  type="button">✨ Smart select</button>
-          <span class="mask-engine-badge" id="mask-engine-badge"></span>
-        </div>
+        <h2 id="mask-editor-title">Correct the mask</h2>
+        <p id="mask-editor-help">Add wall that AURA missed (green), or erase what isn't wall (amber).</p>
 
-        <div class="btn-row">
-          <span class="mask-editor-group-label">Marks as</span>
+        <div class="btn-pair" role="group" aria-label="Marks as">
           <button class="btn btn-toggle btn-secondary is-active" id="mask-add"
-                  type="button" data-brush="add">＋ Add wall</button>
+                  type="button" data-brush="add"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>Add wall</button>
           <button class="btn btn-toggle btn-secondary" id="mask-erase"
-                  type="button" data-brush="erase">− Erase wall</button>
+                  type="button" data-brush="erase"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#minus"></use></svg>Erase wall</button>
         </div>
-      </div>
 
-      <div class="mask-editor-tools">
-        <div class="field-row" id="mask-radius-row">
+        <div class="btn-pair" role="group" aria-label="Tool">
+          <button class="btn btn-toggle btn-secondary is-active" id="mask-tool-brush"
+                  type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"></use></svg>Brush</button>
+          <button class="btn btn-toggle btn-secondary" id="mask-tool-smart"
+                  type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wand"></use></svg>Smart select</button>
+        </div>
+        <span class="mask-engine-badge" id="mask-engine-badge"></span>
+        <p class="pick-hint" id="mask-hint" style="display: none;"></p>
+
+        <div class="range-row" id="mask-radius-row">
           <label for="mask-radius">Brush size</label>
+          <span id="mask-radius-value"></span>
           <input type="range" id="mask-radius" min="0.5" max="15" step="0.1" value="2.5" />
-          <span class="mask-editor-size" id="mask-radius-value"></span>
         </div>
 
         <!-- Wand only. MobileSAM takes no tolerance — it is a prompted model,
              not a colour threshold — so this row hides when SAM is the engine
              rather than sitting there doing nothing. -->
-        <div class="field-row" id="mask-tolerance-row" style="display: none;">
+        <div class="range-row" id="mask-tolerance-row" style="display: none;">
           <label for="mask-tolerance">Colour tolerance</label>
+          <span id="mask-tolerance-value"></span>
           <input type="range" id="mask-tolerance" min="2" max="80" step="1" value="18" />
-          <span class="mask-editor-size" id="mask-tolerance-value"></span>
         </div>
 
-        <div class="btn-row">
-          <button class="btn btn-secondary" id="mask-undo" type="button" disabled>Undo</button>
+        <div class="btn-pair">
+          <button class="btn btn-secondary" id="mask-undo" type="button" title="Ctrl+Z" disabled>Undo</button>
           <button class="btn btn-secondary" id="mask-clear" type="button" disabled>Clear</button>
-          <button class="btn btn-primary" id="mask-apply" type="button">Apply correction</button>
+        </div>
+
+        <div class="mask-editor-end">
+          <p id="mask-summary" role="status"></p>
+          <button class="btn btn-primary btn-block" id="mask-apply" type="button">Apply correction</button>
+          <button class="btn btn-secondary btn-block" id="mask-close" type="button" title="Esc">Close</button>
         </div>
       </div>
-
-      <p class="demo-note" id="mask-summary"></p>
     </div>
   </div>
 
@@ -330,18 +281,26 @@
   <script src="nav.js"></script>
   <script>
     (function () {
-      var modeLiveBtn = document.getElementById("mode-live");
-      var modeUploadBtn = document.getElementById("mode-upload");
-      var modeToolpathBtn = document.getElementById("mode-toolpath");
-      var liveMode = document.getElementById("live-mode");
-      var uploadMode = document.getElementById("upload-mode");
-      var toolpathMode = document.getElementById("toolpath-mode");
-
       var MODES = {
-        live: { btn: modeLiveBtn, section: liveMode },
-        upload: { btn: modeUploadBtn, section: uploadMode },
-        toolpath: { btn: modeToolpathBtn, section: toolpathMode }
+        live: document.getElementById("live-mode"),
+        upload: document.getElementById("upload-mode"),
+        toolpath: document.getElementById("toolpath-mode")
       };
+
+      /** Mark one of a group of view buttons, and show the colours it uses. */
+      function showView(group, keyId, overlay) {
+        Array.prototype.forEach.call(
+          document.querySelectorAll('[data-toggle-group="' + group + '"] button'),
+          function (b) {
+            var on = b.getAttribute("data-overlay") === overlay;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          }
+        );
+        var key = document.getElementById(keyId);
+        key.hidden = overlay === "pre";
+        key.querySelector("[data-avoid]").hidden = overlay !== "post";
+      }
 
       /* ================================================================== */
       /* Live feed — MJPEG stream from GET /api/stream?overlay=...          */
@@ -394,12 +353,18 @@
         });
       }
 
+      function showLiveError(message) {
+        liveStream.style.display = "none";
+        livePlaceholder.style.display = "flex";
+        livePlaceholder.classList.add("is-error");
+        livePlaceholderText.textContent = message;
+      }
+
       function startBrowserCamera() {
         stopBrowserCamera();
         var run = camRun;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          livePlaceholderText.textContent =
-            "This window cannot access cameras. Switch Camera to \"Backend camera\".";
+          showLiveError("This window cannot access cameras. Switch Camera to \"Backend camera\".");
           return;
         }
         var video = { width: { ideal: 1280 }, height: { ideal: 720 } };
@@ -420,13 +385,11 @@
           })
           .catch(function (err) {
             if (run !== camRun) return;
-            livePlaceholder.style.display = "flex";
-            liveStream.style.display = "none";
-            livePlaceholder.classList.add("is-error");
-            livePlaceholderText.textContent =
+            showLiveError(
               "Camera unavailable (" + (err && err.message ? err.message : err) +
               "). Close other apps using the camera, check Windows Settings > Privacy & " +
-              "security > Camera, or switch to \"Backend camera\" above.";
+              "security > Camera, or switch to \"Backend camera\"."
+            );
           });
       }
 
@@ -448,13 +411,13 @@
           window.AURA.apiFetch("/api/segment", { method: "POST", body: fd, timeoutMs: 15000 })
             .then(function (data) {
               if (run !== camRun) return;
-              if (data && data.masked_image) {
-                liveStream.src = "data:image/jpeg;base64," + data.masked_image;
-                livePlaceholder.style.display = "none";
-                liveStream.style.display = "block";
-              }
+              if (!data.masked_image) throw new Error(data.error || "No picture came back.");
+              liveStream.src = "data:image/jpeg;base64," + data.masked_image;
+              livePlaceholder.style.display = "none";
+              liveStream.style.display = "block";
             })
-            .catch(function () {})
+            // Keeps trying, so the picture returns by itself once this clears.
+            .catch(function (err) { if (run === camRun) showLiveError(err.message); })
             .then(function () { setTimeout(function () { browserLoop(run); }, 30); });
         }, "image/jpeg", 0.8);
       }
@@ -515,10 +478,7 @@
 
       liveStream.addEventListener("error", function () {
         if (!liveActive) return;
-        liveStream.style.display = "none";
-        livePlaceholder.style.display = "flex";
-        livePlaceholderText.textContent =
-          "Cannot reach the camera stream. Close AURA and open it again.";
+        showLiveError("Cannot reach the camera stream. Close AURA and open it again.");
       });
 
       /* Only the live view may hold the webcam open — the backend keeps the
@@ -526,8 +486,7 @@
          other mode has to tear it down on the way in. */
       function setMode(name) {
         Object.keys(MODES).forEach(function (key) {
-          MODES[key].btn.classList.toggle("is-active", key === name);
-          MODES[key].section.style.display = key === name ? "block" : "none";
+          MODES[key].hidden = key !== name;
         });
 
         if (name === "live") {
@@ -547,11 +506,11 @@
         }
       }
 
-      Object.keys(MODES).forEach(function (key) {
-        MODES[key].btn.addEventListener("click", function () {
-          setMode(key);
-        });
-      });
+      function modeFromAddress() {
+        var name = window.location.hash.slice(1);
+        return MODES[name] ? name : "live";
+      }
+      window.addEventListener("hashchange", function () { setMode(modeFromAddress()); });
 
       document
         .querySelector('[data-toggle-group="live"]')
@@ -559,36 +518,34 @@
           var btn = e.target.closest("button[data-overlay]");
           if (!btn) return;
 
-          Array.prototype.forEach.call(this.querySelectorAll("button"), function (b) {
-            b.classList.remove("is-active");
-          });
-          btn.classList.add("is-active");
-
+          showView("live", "live-key", btn.getAttribute("data-overlay"));
           startStream(btn.getAttribute("data-overlay"));
         });
 
       // Free the camera when the tab is closed or navigated away from.
       window.addEventListener("pagehide", stopStream);
 
-      // Show which device the inference is running on, once.
+      // Problems with the AI model matter on every tab; what it runs on is a detail.
+      function warnModel(message) {
+        document.getElementById("model-warning").hidden = !message;
+        document.getElementById("model-warning-text").textContent = message;
+      }
+
       window.AURA.apiFetch("/api/status", { timeoutMs: 8000 })
         .then(function (status) {
-          var bits = [];
-          if (status.model_loaded) {
-            bits.push(status.model + " on " + status.device_name);
-          } else {
-            bits.push("Model not loaded — showing the raw feed");
+          if (!status.model_loaded) {
+            warnModel("The AI model did not load, so AURA cannot find walls. " + (status.model_error || ""));
+          } else if (status.using_fallback_model) {
+            warnModel("Running the backup AI model, not AURA's own. Wall detection will be less reliable.");
           }
-          if (status.using_fallback_model) {
-            bits.push("FALLBACK model, not the fine-tuned AURA weights");
-          }
-          liveMeta.textContent = bits.join(" · ");
+          liveMeta.textContent = status.model_loaded
+            ? "Model " + status.model + " on " + status.device_name + "."
+            : "Model not loaded.";
         })
         .catch(function () {
-          liveMeta.textContent = "AURA engine not responding — close AURA and open it again";
+          warnModel("The AURA engine is not responding. Close AURA and open it again.");
         });
 
-      startStream("pre");
 
       /* ================================================================== */
       /* Manual mask correction (brush)                                     */
@@ -754,8 +711,16 @@
           bits.push("drawn in " + VIEW_LABELS[correction.origin] + ", carried over");
         }
 
-        return "Manual mask correction active — " + bits.join(" · ") +
+        return "Hand correction: " + bits.join(" · ") +
                ". Confidence figures still describe the model alone.";
+      }
+
+      /** Short line where it matters, the figures behind it in Details. */
+      function showCorrection(prefix, file) {
+        var text = describeCorrection(file, prefix);
+        document.getElementById(prefix + "-correction-note").style.display = text ? "" : "none";
+        document.getElementById(prefix + "-correction-detail").textContent = text;
+        document.getElementById(prefix + "-correct-reset").disabled = !text;
       }
 
       /* ---------------------------------------------------------------- */
@@ -1033,22 +998,23 @@
           ? Math.round(2 * brushRadiusNorm() * editorImage.naturalWidth)
           : 0;
         maskRadiusValue.textContent =
-          parseFloat(maskRadius.value).toFixed(1) + "% of width" +
-          (diameterPx ? " · ⌀ " + diameterPx + " px" : "");
+          diameterPx ? diameterPx + " px" : "";
         maskToleranceValue.textContent =
-          "±" + wandTolerance() + " — higher spreads further";
-
-        maskAddBtn.classList.toggle("is-active", brushMode === "add");
-        maskEraseBtn.classList.toggle("is-active", brushMode === "erase");
+          "±" + wandTolerance();
 
         var smart = editorTool === "smart";
-        maskBrushToolBtn.classList.toggle("is-active", !smart);
-        maskSmartToolBtn.classList.toggle("is-active", smart);
-        maskRadiusRow.style.display = smart ? "none" : "flex";
+        [
+          [maskAddBtn, brushMode === "add"], [maskEraseBtn, brushMode === "erase"],
+          [maskBrushToolBtn, !smart], [maskSmartToolBtn, smart]
+        ].forEach(function (pair) {
+          pair[0].classList.toggle("is-active", pair[1]);
+          pair[0].setAttribute("aria-pressed", String(pair[1]));
+        });
+        maskRadiusRow.style.display = smart ? "none" : "";
         // Tolerance is a flood-fill parameter. MobileSAM is prompted, not
         // thresholded, so the control is hidden rather than shown inert.
         maskToleranceRow.style.display =
-          smart && smartEngine !== "sam" ? "flex" : "none";
+          smart && smartEngine !== "sam" ? "" : "none";
 
         maskEngineBadge.textContent = smartEngineKnown
           ? engineLabel(smartEngine)
@@ -1060,32 +1026,15 @@
           maskHint.style.display = "block";
           maskHint.textContent = smartBusy
             ? "Selecting…"
-            : "Click a region to select it. Shift+click to grow the last selection, " +
-              "right-click to cut part of it away." +
-              (smartEngine === "sam"
-                ? " MobileSAM picks the object under the cursor."
-                : " The colour wand spreads from the click — raise the tolerance if it stops short.");
+            : "Click a region to select it. Shift+click adds to it, right-click cuts part away." +
+              (smartEngine === "sam" ? "" : " Raise the tolerance if it stops short.");
         } else {
           maskHint.style.display = "none";
         }
 
-        if (!count) {
-          maskSummary.textContent =
-            "No correction made — applying now re-runs against the model's mask unchanged.";
-          return;
-        }
-
-        var adds = 0;
-        var smartCount = 0;
-        correction.ops.forEach(function (op) {
-          if (op.mode === "add") adds++;
-          if (op.kind === "smart") smartCount++;
-        });
-        maskSummary.textContent =
-          count + " edit(s): " + adds + " add, " + (count - adds) + " erase" +
-          (smartCount ? ", " + smartCount + " via smart select" : "") +
-          ". This correction is used by both the Upload / Playback preview " +
-          "and the Toolpath plan for this image.";
+        maskSummary.textContent = count
+          ? count + (count === 1 ? " change" : " changes") + ", used in Upload / Playback and Toolpath."
+          : "No changes yet.";
       }
 
       function setEditorLoading(message) {
@@ -1311,6 +1260,14 @@
         updateEditorUi();
       });
 
+      /* Keyboard focus stays in the editor while it is open, then goes back. */
+      var editorOpener = null;
+      function setPageInert(inert) {
+        Array.prototype.forEach.call(document.querySelectorAll("main, #navbar, #footer"), function (el) {
+          el.inert = inert;
+        });
+      }
+
       function closeMaskEditor() {
         activeStroke = null;
         editorApply = null;
@@ -1319,6 +1276,8 @@
         smartBusy = 0;
         maskEditor.hidden = true;
         document.body.classList.remove("is-modal-open");
+        setPageInert(false);
+        if (editorOpener) editorOpener.focus();
       }
 
       maskCloseBtn.addEventListener("click", closeMaskEditor);
@@ -1366,7 +1325,10 @@
 
         maskEditor.hidden = false;
         document.body.classList.add("is-modal-open");
-        setEditorLoading("Loading the model's mask…");
+        editorOpener = document.activeElement;
+        setPageInert(true);
+        maskDialog.focus();
+        setEditorLoading("Finding the wall…");
         updateEditorUi();
 
         var url = URL.createObjectURL(options.file);
@@ -1413,7 +1375,6 @@
       var playbackInput = document.getElementById("playback-input");
       var uploadPanel = document.getElementById("upload-panel");
       var uploadToggles = document.getElementById("upload-toggles");
-      var uploadLegend = document.getElementById("upload-legend");
       var uploadStatus = document.getElementById("upload-status");
       var uploadStatusText = document.getElementById("upload-status-text");
       var uploadStatusDot = document.getElementById("upload-status-dot");
@@ -1421,7 +1382,6 @@
       var uploadCorrectRow = document.getElementById("upload-correct-row");
       var uploadCorrectBtn = document.getElementById("upload-correct");
       var uploadCorrectReset = document.getElementById("upload-correct-reset");
-      var uploadCorrectionNote = document.getElementById("upload-correction-note");
 
       var currentFile = null;
       var isVideo = false;
@@ -1439,21 +1399,26 @@
         uploadStatus.className = "inference-status" + (state === "error" ? " is-error" : "");
       }
 
-      function setVideoOverlays(overlay) {
-        Array.prototype.forEach.call(
-          uploadPanel.querySelectorAll(".overlay-mask"),
-          function (mask) {
-            mask.classList.toggle(
-              "is-active",
-              isVideo && mask.getAttribute("data-overlay") === overlay
-            );
-          }
-        );
+      /* The Choose buttons of a tab open that tab's file picker. */
+      [playbackInput, document.getElementById("toolpath-input")].forEach(function (input) {
+        var section = input.closest("section");
+        Array.prototype.forEach.call(section.querySelectorAll("[data-choose]"), function (button) {
+          button.addEventListener("click", function () { input.click(); });
+        });
+      });
+
+      /** A file is chosen: swap the empty screen for the picture and controls. */
+      function showControls(prefix, file) {
+        document.getElementById(prefix + "-prompt").hidden = true;
+        document.getElementById(prefix + "-choose").hidden = false;
+        document.getElementById(prefix + "-controls").hidden = false;
+        document.getElementById(prefix + "-name").textContent = file.name;
       }
 
       playbackInput.addEventListener("change", function () {
         var file = playbackInput.files && playbackInput.files[0];
         if (!file) return;
+        playbackInput.value = ""; // allow re-selecting the same file
 
         currentFile = file;
         overlayCache = {};
@@ -1476,52 +1441,45 @@
           mediaEl.muted = true;
           mediaEl.autoplay = true;
           mediaEl.loop = true;
-          uploadMeta.textContent =
-            "Video playback uses placeholder overlays — per-frame segmentation of " +
-            "recorded clips is not implemented in the backend yet.";
         } else {
           mediaEl = document.createElement("img");
           mediaEl.id = "upload-frame";
           mediaEl.src = url;
           mediaEl.alt = "Uploaded frame";
           overlayCache.pre = url;
-          uploadMeta.textContent = "";
         }
+        mediaEl.className = "stage-media";
+        uploadMeta.textContent = "";
+        setUploadStatus(null);
 
-        uploadPanel.insertBefore(mediaEl, uploadPanel.firstChild);
-        uploadPanel.style.display = "flex";
-        uploadToggles.style.display = "flex";
-        uploadLegend.style.display = "flex";
-
+        uploadPanel.appendChild(mediaEl);
+        showControls("upload", file);
         selectUploadOverlay("pre");
-        setVideoOverlays("pre");
 
-        // No brush for clips: there is no per-frame video segmentation
-        // endpoint to correct, and the overlays here are placeholders.
-        uploadCorrectRow.style.display = isVideo ? "none" : "flex";
+        // No views or brush for clips: there is no per-frame video
+        // segmentation endpoint, so there is no mask to show or correct.
+        document.getElementById("upload-clip-note").hidden = !isVideo;
+        document.getElementById("upload-details").hidden = isVideo;
+        uploadToggles.style.display = isVideo ? "none" : "";
+        uploadCorrectRow.style.display = isVideo ? "none" : "";
         refreshCorrectionNotes();
 
         if (!isVideo) {
           if (carried) {
             window.AURA.showToast("Existing mask correction carried over to this frame.");
           }
-          // Warm the cache for the mask views so the first toggle is instant.
-          requestOverlay("during", true);
+          // Finds the wall now, so the first switch of view is instant.
+          requestOverlay("during");
         }
       });
 
       function refreshUploadCorrectionNote() {
-        var text = describeCorrection(currentFile, "upload");
-        uploadCorrectionNote.textContent = text;
-        uploadCorrectionNote.style.display = text ? "block" : "none";
-        uploadCorrectReset.disabled = !hasCorrectionFor(currentFile);
+        showCorrection("upload", currentFile);
       }
 
       function selectUploadOverlay(overlay) {
         uploadOverlay = overlay;
-        Array.prototype.forEach.call(uploadToggles.querySelectorAll("button"), function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-overlay") === overlay);
-        });
+        showView("upload", "upload-legend", overlay);
       }
 
       /** Re-segment the current still and repaint whichever overlay is showing. */
@@ -1530,7 +1488,7 @@
         // is the raw frame, which a correction never touches, so it survives.
         overlayCache = { pre: overlayCache.pre };
 
-        // "Pre-Painting" is the raw frame by definition, so re-running against
+        // "Original" is the raw frame by definition, so re-running against
         // it would show the operator nothing and read as the brush having done
         // nothing. Land them on the view that actually shows the wall mask they
         // just edited.
@@ -1558,11 +1516,13 @@
       });
 
       /** Ask the backend to segment the current still at the given overlay mode. */
-      function requestOverlay(overlay, silent) {
+      function requestOverlay(overlay) {
         if (isVideo || !currentFile) return Promise.resolve(null);
         if (overlayCache[overlay]) return Promise.resolve(overlayCache[overlay]);
 
-        if (!silent) setUploadStatus("Running YOLOv8 segmentation…", "busy");
+        // A new photo or correction swaps the cache, which marks this answer stale.
+        var cache = overlayCache;
+        setUploadStatus("Finding the wall…", "busy");
 
         var formData = new FormData();
         formData.append("image", currentFile);
@@ -1577,24 +1537,21 @@
           timeoutMs: 60000
         })
           .then(function (data) {
+            if (cache !== overlayCache) return null;
             if (!data.success) throw new Error(data.error || "Segmentation failed.");
             overlayCache[overlay] = window.AURA.toDataUri(data.masked_image, data.image_format);
             overlayCache.pre = window.AURA.toDataUri(data.original_image, data.image_format);
             noteCorrectionResult(data);
 
-            if (!silent) {
-              // Reported against the model's own detections even when the mask
-              // was corrected — the brush changes the region, not the score.
-              var pct = data.wall_detected
-                ? (data.wall_confidence !== null
-                    ? (data.wall_confidence * 100).toFixed(1) + "% confidence"
-                    : "wall region is hand-corrected only")
-                : "no wall region found";
-              setUploadStatus("Wall detection: " + pct, "ok");
-              setTimeout(function () { setUploadStatus(null); }, 3500);
-            }
+            if (data.wall_detected) setUploadStatus(null);
+            else setUploadStatus("No wall found. Try a photo with more of the wall in frame.", "error");
 
+            // Reported against the model's own detections even when the mask
+            // was corrected — the brush changes the region, not the score.
             var metaBits = [
+              data.wall_confidence !== null && data.wall_detected
+                ? "Wall found at " + (data.wall_confidence * 100).toFixed(1) + "% confidence"
+                : "No wall found by the model",
               data.detection_count + " object(s) detected",
               "inference " + data.inference_ms + " ms on " + data.device,
               data.model
@@ -1607,10 +1564,7 @@
             return overlayCache[overlay];
           })
           .catch(function (err) {
-            if (!silent) {
-              setUploadStatus(err.message, "error");
-              window.AURA.showToast(err.message);
-            }
+            if (cache === overlayCache) setUploadStatus(err.message, "error");
             return null;
           });
       }
@@ -1622,16 +1576,11 @@
         var overlay = btn.getAttribute("data-overlay");
         selectUploadOverlay(overlay);
 
-        if (isVideo) {
-          setVideoOverlays(overlay);
-          return;
-        }
-
         var frame = uploadPanel.querySelector("#upload-frame");
         if (!frame) return;
 
         requestOverlay(overlay).then(function (src) {
-          if (src) frame.src = src;
+          if (src && uploadOverlay === overlay) frame.src = src;
         });
       });
 
@@ -1670,7 +1619,6 @@
       var toolpathCorrectRow = document.getElementById("toolpath-correct-row");
       var toolpathCorrectBtn = document.getElementById("toolpath-correct");
       var toolpathCorrectReset = document.getElementById("toolpath-correct-reset");
-      var toolpathCorrectionNote = document.getElementById("toolpath-correction-note");
 
       var COLOR_PAINT = "#22C55E";
       var COLOR_TRAVEL = "#F43F5E";
@@ -1685,6 +1633,8 @@
       var CANVAS_MAX_HEIGHT = 1300;
 
       function sizeCanvas(aspect) {
+        // Colour key beside a tall picture, under a wide one.
+        document.getElementById("toolpath-stage").classList.toggle("is-wide", aspect < 1);
         canvas.width = Math.max(1, Math.round(Math.min(CANVAS_WIDTH, CANVAS_MAX_HEIGHT / aspect)));
         canvas.height = Math.max(1, Math.round(canvas.width * aspect));
       }
@@ -1698,7 +1648,9 @@
       var sourceFile = null;
       var sourceImage = null;    // decoded frame, reused across re-plans
       var pickedCorners = [];    // [[x_px, y_px], ...] in the SOURCE image's pixels
+      var plannedCorners = [];   // the corners behind the plan on screen
       var pickMode = false;
+      var planId = 0;            // only the newest plan may update the page
 
       // Start from the marker size the backend knows, unless already edited.
       var markerEdited = false;
@@ -1922,7 +1874,7 @@
 
         document.getElementById("tp-rows").textContent = data.row_count;
         document.getElementById("tp-rows-note").textContent =
-          data.step_over_mm.toFixed(1) + " mm step-over";
+          data.step_over_mm.toFixed(1) + " mm apart";
         document.getElementById("tp-area").textContent =
           (data.paintable_area_mm2 / 1000000).toFixed(3) + " m²";
         document.getElementById("tp-paint").textContent =
@@ -1930,36 +1882,39 @@
         document.getElementById("tp-travel").textContent =
           (data.total_travel_length_mm / 1000).toFixed(1) + " m";
         document.getElementById("tp-efficiency").textContent =
-          efficiency.toFixed(1) + "% of motion is spraying";
+          "Spray off. " + efficiency.toFixed(1) + "% of motion is spraying";
 
-        if (data.was_clipped) {
-          var leftover = (data.clipped_area_mm2 / 1000000).toFixed(3);
-          clipNotice.style.display = "flex";
-          clipText.textContent =
-            data.clipped_pct.toFixed(1) + "% of this wall section (" + leftover +
-            " m²) is out of reach from this position. Slide the robot over, re-calibrate " +
-            "and plan again to cover the rest. It travels " +
-            data.travel_envelope_mm[0] + " × " + data.travel_envelope_mm[1] +
-            " mm, with " + data.travel_margin_mm + " mm kept clear at each end.";
-        } else {
-          clipNotice.style.display = "none";
-        }
+        clipNotice.style.display = data.was_clipped ? "" : "none";
+        clipText.textContent = data.clipped_pct.toFixed(1) + "% is out of reach from here.";
+        document.getElementById("tp-reach-note").textContent =
+          "Travels " + data.travel_envelope_mm[0] + " × " + data.travel_envelope_mm[1] +
+          " mm, with " + data.travel_margin_mm + " mm kept clear at each end." +
+          (data.was_clipped
+            ? " Left over: " + (data.clipped_area_mm2 / 1000000).toFixed(3) + " m²."
+            : "");
 
         gcodeEl.textContent = data.gcode.join("\n");
-        gcodeSummary.textContent = "Show program (" + data.gcode.length + " lines)";
+        gcodeSummary.textContent = "G-code (" + data.gcode.length + " lines)";
+
+        var events = data.events || [];
+        function has(type) { return events.some(function (ev) { return ev.type === type; }); }
+        document.getElementById("tp-key-paint").hidden = !has("paint");
+        document.getElementById("tp-key-travel").hidden = !has("travel");
+        document.getElementById("tp-key-avoid").hidden = !(data.obstacle_polygons_mm || []).length;
 
         var calibrated = data.calibration_mode === "homography";
-        document.getElementById("toolpath-calibration-banner")
-          .classList.toggle("is-ok", calibrated);
-        document.getElementById("toolpath-calibration-icon").textContent =
-          calibrated ? "✓" : "⚠️";
-        document.getElementById("tp-reach-legend").style.display = calibrated ? "" : "none";
+        document.getElementById("tp-reach-legend").hidden = !calibrated;
+        document.getElementById("tp-calibrated").hidden = !calibrated;
+        document.getElementById("tp-skew-note").hidden = !calibrated;
+        document.getElementById("tp-area-label").textContent =
+          calibrated ? "Paintable area" : "Paintable area (rough guess)";
+        // The highlighted button is the next thing to do.
+        setPrimary(downloadBtn, calibrated);
 
-        if (data.calibration_mode === "homography") {
-          toolpathNote.textContent =
-            "Calibrated from your markers. The photo has been flattened to a front-on view; " +
-            "if it looks skewed, a corner was mis-clicked, so pick them again.";
-
+        var note = "";
+        if (!calibrated) {
+          note = "Not calibrated. Pick the four tape markers before using this plan on the robot.";
+        } else {
           /* The backend already clips the plan to the gantry's reach. If that
              reach is bigger than the marker rectangle, positions past the
              markers are extrapolated rather than measured, so say so. */
@@ -1969,15 +1924,16 @@
 
           if (bounds[0] < -slack || bounds[1] < -slack ||
               bounds[2] > wall.w + slack || bounds[3] > wall.h + slack) {
-            toolpathNote.textContent +=
-              " Part of this plan is outside the markers, where positions are estimated " +
-              "and less accurate.";
+            note = "Part of this plan is outside the markers, where positions are less accurate.";
           }
-        } else {
-          toolpathNote.textContent =
-            "Preview only: not calibrated yet, so sizes are a rough guess. Pick the four " +
-            "tape markers below before using this plan on the robot.";
         }
+        toolpathNote.textContent = note;
+        document.getElementById("toolpath-calibration-banner").hidden = !note;
+      }
+
+      function setPrimary(button, on) {
+        button.classList.toggle("btn-primary", on);
+        button.classList.toggle("btn-secondary", !on);
       }
 
       /* ---------------------------------------------------------------- */
@@ -2035,26 +1991,40 @@
 
       function updatePickUi() {
         var count = pickedCorners.length;
-        clearBtn.disabled = count === 0;
+        clearBtn.hidden = !pickMode || count === 0;
         replanBtn.disabled = count !== 4;
+        setPrimary(replanBtn, pickMode && count === 4);
+        setPrimary(pickBtn, !pickMode && !isCalibrated());
 
         if (!pickMode) {
           pickHint.style.display = "none";
           return;
         }
 
-        pickHint.style.display = "block";
+        pickHint.style.display = "";
         pickHint.textContent = count < 4
-          ? "Click the " + CORNER_LABELS[count] + " corner marker (" + (count + 1) + " of 4)"
-          : "All 4 corners set — check the marker size, then plan with these corners.";
+          ? "Click the centre of the " + CORNER_LABELS[count] + " marker (" + (count + 1) + " of 4)."
+          : "All 4 corners set. Check the marker size, then press Plan again.";
       }
 
       function setPickMode(active) {
         pickMode = active;
         toolpathPanel.classList.toggle("is-picking", active);
-        pickBtn.textContent = active ? "Cancel picking" : "Pick corners";
+        pickBtn.querySelector("span").textContent = active ? "Cancel" : "Pick corners";
+        toolpathLegend.hidden = active || !lastToolpath;
         if (active) drawPicker();
         updatePickUi();
+      }
+
+      function isCalibrated() {
+        return !!lastToolpath && lastToolpath.calibration_mode === "homography";
+      }
+
+      /** Leave picking without a new plan: the plan on screen and its corners return. */
+      function cancelPicking() {
+        pickedCorners = plannedCorners;
+        setPickMode(false);
+        if (lastToolpath) drawToolpath(lastToolpath, sourceImage);
       }
 
       canvas.addEventListener("click", function (event) {
@@ -2084,14 +2054,12 @@
       /* ---------------------------------------------------------------- */
 
       function refreshToolpathCorrectionNote() {
-        var text = describeCorrection(sourceFile, "toolpath");
-        toolpathCorrectionNote.textContent = text;
-        toolpathCorrectionNote.style.display = text ? "block" : "none";
-        toolpathCorrectReset.disabled = !hasCorrectionFor(sourceFile);
+        showCorrection("toolpath", sourceFile);
       }
 
       /** Re-plan with whatever calibration is currently in force. */
       function replanCurrent() {
+        if (pickMode) cancelPicking();
         planToolpath(pickedCorners.length === 4 ? pickedCorners : null);
       }
 
@@ -2112,7 +2080,8 @@
       /** Plan the path. Passing corners switches the backend to homography. */
       function planToolpath(corners) {
         if (!sourceFile) return;
-        setToolpathStatus("Segmenting and planning the spray path…", "busy");
+        var plan = ++planId;
+        setToolpathStatus("Planning the spray path…", "busy");
 
         var formData = new FormData();
         formData.append("image", sourceFile);
@@ -2140,16 +2109,17 @@
           timeoutMs: 60000
         })
           .then(function (data) {
+            if (plan !== planId) return;
             if (!data.success) throw new Error(data.error || "Toolpath generation failed.");
 
             lastToolpath = data;
+            plannedCorners = corners || [];
+            pickedCorners = plannedCorners;
             noteCorrectionResult(data);
-            toolpathPanel.style.display = "flex";
-            toolpathLegend.style.display = "flex";
-            toolpathMetrics.style.display = "grid";
-            calibrationBlock.style.display = "block";
-            toolpathCorrectRow.style.display = "flex";
-            gcodeCard.style.display = data.gcode.length ? "block" : "none";
+            toolpathPanel.style.display = "";
+            toolpathMetrics.style.display = "";
+            calibrationBlock.style.display = "";
+            gcodeCard.style.display = data.event_count ? "" : "none";
 
             // Picking is done once a plan comes back; the canvas goes back to
             // showing the result rather than the target.
@@ -2159,16 +2129,9 @@
             drawToolpath(data, sourceImage);
 
             if (!data.event_count) {
-              setToolpathStatus(
-                "No paintable region found in this frame — nothing to plan.",
-                "error"
-              );
+              setToolpathStatus("No wall found in this photo, so there is nothing to plan.", "error");
             } else {
-              setToolpathStatus(
-                data.row_count + " rows planned · " + data.event_count + " moves",
-                "ok"
-              );
-              setTimeout(function () { setToolpathStatus(null); }, 3500);
+              setToolpathStatus(null);
             }
 
             var bits = [
@@ -2192,8 +2155,10 @@
             refreshCorrectionNotes();
           })
           .catch(function (err) {
-            setToolpathStatus(err.message, "error");
-            window.AURA.showToast(err.message);
+            if (plan !== planId) return;
+            setToolpathStatus(
+              err.message.replace(/\.?$/, ".") + (lastToolpath ? " The plan shown is still the previous one." : ""), "error"
+            );
           });
       }
 
@@ -2204,12 +2169,22 @@
         sourceFile = file;
         lastFileName = file.name.replace(/\.[^.]+$/, "");
         pickedCorners = [];
+        plannedCorners = [];
+        planId++;
+        // The last photo's plan must not be downloadable under this one's name.
+        lastToolpath = null;
+        [toolpathPanel, toolpathMetrics, calibrationBlock, gcodeCard].forEach(function (el) {
+          el.style.display = "none";
+        });
+        document.getElementById("toolpath-calibration-banner").hidden = true;
+        showControls("toolpath", file);
+        setToolpathStatus("Planning the spray path…", "busy");
         setPickMode(false);
 
         // Same frame as the one corrected in the other view? Then the strokes
         // are already ours and the first plan below carries them.
         var carried = adoptCorrectionFor(file);
-        toolpathCorrectRow.style.display = "flex";
+        toolpathCorrectRow.style.display = "";
         refreshCorrectionNotes();
         if (carried) {
           window.AURA.showToast("Mask correction carried over — this plan uses it.");
@@ -2223,11 +2198,13 @@
         var image = new Image();
 
         image.onload = function () {
-          sourceImage = image;
           URL.revokeObjectURL(url);
+          if (sourceFile !== file) return;
+          sourceImage = image;
           planToolpath(null); // uncalibrated first pass
         };
         image.onerror = function () {
+          if (sourceFile !== file) return;
           sourceImage = null;
           URL.revokeObjectURL(url);
           planToolpath(null);
@@ -2237,13 +2214,15 @@
 
       toolpathInput.addEventListener("change", function () {
         var file = toolpathInput.files && toolpathInput.files[0];
+        toolpathInput.value = ""; // allow re-selecting the same file
         if (file) loadToolpathFile(file);
       });
 
       pickBtn.addEventListener("click", function () {
         if (!sourceImage) return;
-        if (!pickMode) pickedCorners = [];
-        setPickMode(!pickMode);
+        if (pickMode) return cancelPicking();
+        pickedCorners = [];
+        setPickMode(true);
       });
 
       clearBtn.addEventListener("click", function () {
@@ -2274,6 +2253,9 @@
         link.remove();
         URL.revokeObjectURL(url);
       });
+
+      // Last, so everything setMode() touches is ready.
+      setMode(modeFromAddress());
     })();
   </script>
 </body>

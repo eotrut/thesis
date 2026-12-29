@@ -1,11 +1,10 @@
 /* ==========================================================================
    AURA — Shared Navbar + Backend API helper  (DESKTOP APP COPY)
    Forked from website/nav.js for the desktop app (desktop/aura_desktop.py).
-   Differences: only the app pages (the three tools plus Licenses) are in
-   the navbar, and error text
-   talks about the app instead of `python backend/app.py`. In the app the
+   Differences: a side menu with the three tools, Licenses in the footer,
+   and error text that talks about the app instead of `python backend/app.py`. In the app the
    pages are always served by the backend itself, so the API is same-origin.
-   Renders the top navigation into <div id="navbar"></div> and highlights
+   Renders the side menu into <div id="navbar"></div> and highlights
    the current page based on <body data-page="...">.
    Also exposes window.AURA.api* helpers used by the dashboard, camera view,
    and color-recommendation pages to talk to the Python backend.
@@ -165,11 +164,24 @@
 
   var pages = [
     // Home, Results and About are not part of the app (panel, Oct 2026).
-    { href: "dashboard.html", label: "Dashboard", id: "dashboard" },
-    { href: "color-recommendation.html", label: "Color Recommendation", id: "color-recommendation" },
-    { href: "camera-view.html", label: "Camera View", id: "camera-view" },
-    { href: "licenses.html", label: "Licenses", id: "licenses" }
+    { href: "dashboard.html", label: "Dashboard", id: "dashboard", icon: "home" },
+    { href: "color-recommendation.html", label: "Color Recommendation", id: "color-recommendation", icon: "drop" },
+    {
+      href: "camera-view.html", label: "Camera View", id: "camera-view", icon: "camera",
+      // Tabs of the page, opened as camera-view.html#<tab>. The first is the default.
+      tabs: [["live", "Live Feed"], ["upload", "Upload / Playback"], ["toolpath", "Toolpath"]]
+    }
   ];
+  var licenses = { href: "licenses.html", label: "Licenses", id: "licenses" };
+
+  function icon(name) {
+    return '<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#' + name + '"></use></svg>';
+  }
+
+  function navLink(href, content, className, isCurrent) {
+    return '<a href="' + href + '" class="' + className + (isCurrent ? " active" : "") + '"' +
+      (isCurrent ? ' aria-current="page"' : "") + ">" + content + "</a>";
+  }
 
   function renderNavbar() {
     var mount = document.getElementById("navbar");
@@ -179,42 +191,42 @@
 
     var linksHtml = pages
       .map(function (page) {
-        var activeClass = page.id === currentPage ? " active" : "";
-        return (
-          '<a href="' + page.href + '" class="' + activeClass.trim() + '">' +
-          page.label +
-          "</a>"
-        );
+        var isCurrent = page.id === currentPage;
+        var tabs = page.tabs || [];
+        var openTab = window.location.hash.slice(1) || (tabs[0] && tabs[0][0]);
+        var href = page.href + (tabs.length ? "#" + tabs[0][0] : "");
+        return navLink(href, icon(page.icon) + page.label, "", isCurrent && !tabs.length) +
+          tabs.map(function (tab) {
+            return navLink(
+              page.href + "#" + tab[0], tab[1], "navbar-sub", isCurrent && openTab === tab[0]
+            );
+          }).join("");
       })
       .join("");
 
     mount.innerHTML =
-      '<nav class="navbar">' +
-      '<div class="navbar-inner">' +
-      '<a href="dashboard.html" class="navbar-logo"><span class="dot"></span>AURA</a>' +
-      '<ul class="navbar-links" id="navbar-links">' +
-      linksHtml +
-      "</ul>" +
-      '<button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">☰</button>' +
-      "</div>" +
+      '<nav class="navbar" aria-label="Main">' +
+      '<a href="dashboard.html" class="navbar-logo">AURA</a>' +
+      '<button class="navbar-toggle" id="navbar-toggle" type="button" aria-expanded="false" ' +
+      'aria-controls="navbar-links">Menu</button>' +
+      '<div class="navbar-links" id="navbar-links">' + linksHtml + "</div>" +
       "</nav>";
 
     var toggle = document.getElementById("navbar-toggle");
     var links = document.getElementById("navbar-links");
-    if (toggle && links) {
-      toggle.addEventListener("click", function () {
-        links.classList.toggle("is-open");
-      });
-    }
+    toggle.addEventListener("click", function () {
+      toggle.setAttribute("aria-expanded", String(links.classList.toggle("is-open")));
+    });
   }
 
   function renderFooter() {
     var mount = document.getElementById("footer");
     if (!mount) return;
     mount.innerHTML =
-      '<footer class="site-footer">' +
-      "<p>AURA — Autonomous Unified Robotic Adaptive &middot; " +
-      "Bachelor of Science in Computer Engineering &middot; Holy Angel University, Angeles City, Pampanga, Philippines</p>" +
+      '<footer class="site-footer"><span>AURA &middot; Holy Angel University</span>' +
+      navLink(
+        licenses.href, licenses.label, "", document.body.getAttribute("data-page") === licenses.id
+      ) +
       "</footer>";
   }
 
@@ -241,6 +253,7 @@
 
   window.AURA = window.AURA || {};
   window.AURA.showToast = showToast;
+  window.AURA.icon = icon;
   window.AURA.apiBase = API_BASE;
   window.AURA.apiUrl = apiUrl;
   window.AURA.apiFetch = apiFetch;
@@ -253,5 +266,12 @@
   document.addEventListener("DOMContentLoaded", function () {
     renderNavbar();
     renderFooter();
+  });
+  // Moves the highlight between tabs, keeping keyboard focus in the menu.
+  window.addEventListener("hashchange", function () {
+    var hadFocus = !!document.activeElement.closest("#navbar");
+    renderNavbar();
+    var active = document.querySelector("#navbar a.active");
+    if (hadFocus && active) active.focus();
   });
 })();
