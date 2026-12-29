@@ -1,51 +1,88 @@
 ---
 tags: [defense, prototype, integration, readiness]
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-30
 status: active
 ---
 # 🧭 Prototype Defense Readiness
 
 > [!info] Related
-> [[🔧 Assembly Log]] · [[📐 Path Planning & G-code Generation]] · [[🖥️ Serial Communication Protocol]] · [[📋 Master Task Tracker]] · [[📊 Progress Completion Tracker]]
+> [[🔧 Assembly Log]] · [[🧪 Calibration & Testing Log]] · [[📐 Path Planning & G-code Generation]] · [[🖥️ Serial Communication Protocol]] · [[📋 Master Task Tracker]] · [[🎯 Prototype Defense - Panel Recommendations (Oct 2026)]]
 
-**What the prototype defense needs (Kurt, 2026-10-01):** a system that is ready to be integrated with the hardware once the hardware is done. Hardware progress today is only the **X / floor rails** assembly. The demo is a **recorded video of the website**.
+> [!note] What this note covers now
+> Written 2026-10-01 for the prototype defense, which has since been held; the panel asked for no hardware changes. Updated 2026-12-30 to show where the prototype stands for the **final defense (January 2027)**. The October version is summarised at the bottom.
 
-## Verdict (2026-10-01)
-- **Software side: demo-ready.** Safe to record.
-- **Integration: designed, not wired.** The AI → toolpath → G-code half is built and tested. The G-code → Arduino half does not exist yet.
+## Verdict (2026-12-30)
+- **Software: demo-ready.** All five panel requests are in the desktop app.
+- **Laptop to motors: works on X only.** G-code sent from the laptop has moved both X rails, with no load and no paint.
+- **Painting: not ready.** The Y rail is not placed, there are no limit switches, and the sprayer is untested. Nothing has been painted yet.
 
-## Sanity check run 2026-10-01
-- `test_color_recommender.py` — 11/11 pass.
-- `test_mask_correction.py` — all pass (MobileSAM engine, colour-wand fallback, input rejection; MobileSAM vs YOLO wall agree to within 0.11%).
-- `test_toolpath.py` — runs clean (87 events, 176 G-code lines).
-- Live server (`AURA_HOST=127.0.0.1`): `/api/status` (model loaded on cuda:0, RTX 3050, smart-select available, camera detected), `/api/segment` (~110 ms), `/api/toolpath` (success, 37 rows, 1.5% clipped), `/api/recommend-colors` all OK; `index`, `dashboard`, `camera-view`, `color-recommendation`, `results`, `about` + `nav.js`/`style.css` all HTTP 200.
+## What works
 
-## Recording checklist
-- [ ] Use **real room photos**, not `website/assets/test_result_*.jpg` — those are annotated exports; the colour page samples the burnt-in annotation colour. `samples/` is still empty ([[📌 Read First - Samples Capture Reminder]]).
-- [ ] Do **not** quote coverage / spray-efficiency figures (e.g. 96.5%) as system results — they were measured on those exports.
-- [x] Retrain done 2026-10-03: mAP@0.50 0.665 (the 300-image model scores 0.454 on the same 101-image test set). Website results page still shows only the 300-image run — update in progress ([[🔮 Segmentation Model]]).
-- [ ] Dashboard **Robot Status badge reads green "Ready"** whenever the model and camera are up (`backend/app.py` `/api/status`) — it does not reflect any gantry. Do not present it as robot connectivity; the card below it correctly says "Gantry control not yet connected". Candidate fix: relabel to "Pipeline Ready".
-- [ ] Record on this laptop (has `best.pt` + `mobile_sam.pt`); close other webcam users (black-frame issue).
-- [ ] `about.html` describes pyserial streaming and adaptive spray control as the architecture — fine as a design description, but don't click through implying it runs.
+| Part | Status | Evidence |
+|---|---|---|
+| Wall detection (Run 3 model) | Working | mAP@0.50 **0.665** on 101 test images; the old model scores 0.454 on the same images ([[🔮 Segmentation Model]]) |
+| Mask correction and smart select | Working | Test suite passes |
+| Colour recommendation and templates | Working | Test suites pass; no evaluator test yet |
+| Desktop app | Working from source | Redesigned 2026-12-29; **Take photo** added to Toolpath 2026-12-30, not yet tried with a real camera |
+| Toolpath and G-code | Working | Obstacles subtracted, clipped to the robot's reach |
+| `backend/serial_ctrl.py` | Built 2026-12-28 | Translates G-code to `MOVE` / `SPRAY`; tested against a fake Arduino, then on the X rails |
+| `aura_motion.ino` | Built 2026-12-28, **X only** | Drives both X motors from one step routine |
+| Dual-X sync | Passed, no load | Ran evenly to 900 mm; plates returned to the pencil marks |
 
-## Integration gaps (most blocking first)
-1. **No firmware.** Only the single-motor bench sketch (2026-08-03). Needs: dual-X from one step routine (R-02), `HOME`, `MOVE`, `SPRAY`, limit switches, ok/error handshake.
-2. **No serial controller.** `backend/serial_ctrl.py` does not exist; nothing in `backend/` talks serial.
-3. **G-code bridge undecided.** Emitter outputs `G0/G1/M3/M5`; planned firmware takes `MOVE/SPRAY/HOME`. **Recommendation: translate in `serial_ctrl.py`** — keeps the tested emitter and the panel-friendly G-code artefact.
-4. **Emitter gaps:** no `G28`, no `G21`/`G90`, no `F`; +y-down wall space needs a machine-frame Y flip and a defined home origin.
-5. **Provisional / unvalidated:** 50 mm travel margin (unmeasured), 25 mm nozzle width (placeholder), homography never validated on a tape-measured panel (default is `uncalibrated_scale`).
-6. **Not built:** PWM spray-duty command, load-cell paint-level alert, casters (panel recommendations).
+**Checked 2026-12-30:** all 7 test suites pass (colour recommender, colour templates, credits, desktop shell, mask correction, toolpath, serial controller). These are software tests; no hardware was connected.
 
-Things that **are** ready to integrate: segmentation + mask correction, toolpath generation with obstacle subtraction, envelope clipping and soft-limit backstop, 160 steps/mm scaling maths ([[⚙️ Mechanical Design]]), `/api/toolpath` as the attachment point (gantry control is meant to attach to the same Flask server).
+## What still blocks a painting demo (most blocking first)
+1. **Y rail not placed.** `aura_motion.ino` reads Y but does not drive it. Once Y is mounted, the sketch needs Y motor control and the sync test must be repeated.
+2. **No limit switches.** 4 lever switches still to buy. Until then `HOME` is refused and every run must start with the plates on the pencil marks.
+3. **Sprayer untested and not mounted.** Test it on its own first. Check whether the relay switches on HIGH or LOW **before** wiring it to pin 12, or it could spray at the wrong time. The task tracker still lists the pump and solenoid valve as not bought (tentative).
+4. **Real travel not measured.** X is set to 900 mm (800 mm paintable after margins), but the free stroke was not measured. Y uses the cut rail length (2489.2 mm), and the 50 mm margin is provisional.
+5. **Nozzle width is a placeholder** (25 mm). Measure the real spray width and set `AURA_NOZZLE_WIDTH_MM`; it sets the row spacing.
+6. **Photo-to-wall accuracy not proven.** 9 sample photos are done, and 7 of them agree on one distance to within about 4 mm (104–108 mm). That shows consistency, not accuracy: the true distance was never tape-measured.
+7. **The app does not send to the robot.** G-code is downloaded, then sent with `serial_ctrl.py` from the command line.
 
-## Can be done without hardware
-- Build `serial_ctrl.py` + the translation layer and test against a **fake serial port**.
-- Add `G28`/preamble/`F`/Y-flip to the emitter, with tests.
-- Validate the homography on a tape-measured wall (needs the `samples/` shoot, not the gantry).
-- Fake-firmware echo test of the `ok`/timeout/retry/`SPRAY OFF`-on-failure logic.
+> [!warning] Do not run a full wall plan with the sprayer connected yet
+> The sketch answers "ok" to Y moves it does not make. Every row would be sprayed along the same line.
+
+**Panel suggestions not built:** adjustable spray strength (PWM), low-paint alert (load cell), locking casters with leveling feet. The base does have wheels.
+
+## Next steps
+
+**Without the Y rail**
+- [ ] Measure the true floor-to-marker height for the 2026-10-25 homography check ([[🧪 Calibration & Testing Log]] §1b)
+- [ ] Measure the X free stroke
+- [ ] Buy 4 lever limit switches
+- [ ] Check the relay's ON level, then test the sprayer alone
+- [ ] Try **Take photo** with the real camera and tape markers
+- [ ] Test colour recommendations with at least 5 evaluators
+- [ ] Merge the new app screens into `main` and rebuild `AURA.exe` (the current build still has the old screens)
+
+**Once the Y rail is placed**
+- [ ] Add Y to `aura_motion.ino`, then repeat the sync test
+- [ ] Fit the limit switches and turn on homing
+- [ ] Measure motion accuracy
+- [ ] Full run without paint, then the first paint test
+
+## Demo checklist
+- [ ] Use the photos in `samples/`, not `website/assets/test_result_*.jpg` (those have results already drawn on them).
+- [ ] Do **not** quote the old coverage or spray-efficiency figures (e.g. 96.5%); they came from those marked-up images.
+- [ ] Do **not** compare mAP 0.780 (old model) with 0.665 (new model). They used different test sets; use 0.454 → 0.665.
+- [ ] Use corner markers for any measurement shown. Without them the plan only assumes a 1 × 1 m wall.
+- [ ] Run the app from source until `AURA.exe` is rebuilt.
+- [ ] Say plainly that the robot runs on X only and has not painted. The Dashboard's **Robot** line reads "Not connected", which is correct: the app has no robot link.
+- [ ] Close other programs using the webcam (black-frame issue).
 
 ## Open / to confirm
-- Which rails are fully built vs. in progress, with photos ([[🔧 Assembly Log]]).
-- Spend: ~PHP 3,640 vs ~6,300 appear in different notes — reconcile in [[💰 Budget Tracker]].
-- Defense dates disagree: Home "Defense Target" and the Timeline header say Nov–Dec 2026, but the Timeline's milestone table puts Final Defense in Jan 2027 — pick one.
+- **Build photos:** the Assembly Log still lists them as pending. They are evidence for Chapter 4.
+- **Spending:** [[💰 Budget Tracker]] gives both ~PHP 3,640 and ~PHP 6,300. Pick one from the receipts.
+- **Reminder note:** [[📌 Read First - Serial Controller & G-code Bridge Reminder]] is still marked open, though the controller is built and has run. Kurt to say if it can go.
+
+## History: 2026-10-01 snapshot
+Only the X / floor rails were being assembled, and the demo was a recorded video of the website. There was no firmware and no serial controller, and `samples/` was empty.
+
+**Closed since then:**
+- [x] Retrain (2026-10-03)
+- [x] Sample wall photos (2026-10-21)
+- [x] G-code bridge decided and built, including the Y flip (2026-12-28)
+- [x] X firmware with `MOVE`, `SPRAY` and the ok/error replies (2026-12-28)
+- [x] Defense date settled: January 2027
