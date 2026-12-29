@@ -119,6 +119,7 @@
       <div class="page-bar">
         <h1>Toolpath</h1>
         <span class="photo-name" id="toolpath-name"></span>
+        <button class="btn btn-secondary" id="toolpath-shoot" type="button" data-shoot hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"></use></svg>Take photo</button>
         <button class="btn btn-secondary" id="toolpath-choose" type="button" data-choose hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#image"></use></svg>Choose photo</button>
         <input type="file" id="toolpath-input" accept="image/*" style="display: none;" />
       </div>
@@ -126,8 +127,21 @@
         <div class="stage" id="toolpath-stage">
           <div class="stage-empty" id="toolpath-prompt">
             <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#image"></use></svg>
-            <p>Choose a wall photo to plan the spray path.</p>
-            <button class="btn btn-primary" type="button" data-choose>Choose photo</button>
+            <p>Take or choose a wall photo to plan the spray path.</p>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" data-shoot><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"></use></svg>Take photo</button>
+              <button class="btn btn-secondary" type="button" data-choose>Choose photo</button>
+            </div>
+          </div>
+          <!-- Aim, then take one still. The camera is only on while this shows. -->
+          <div class="shot" id="shot" hidden>
+            <p class="shot-note" id="shot-note" role="status"></p>
+            <div class="shot-frame"><video id="shot-video" muted playsinline></video></div>
+            <div class="shot-controls">
+              <select id="shot-device" class="select" aria-label="Which camera"></select>
+              <button class="btn btn-primary" id="shot-take" type="button" disabled><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"></use></svg>Take photo</button>
+              <button class="btn btn-secondary" id="shot-cancel" type="button">Cancel</button>
+            </div>
           </div>
           <p class="pick-hint" id="tp-pick-hint" role="status" style="display: none;"></p>
           <div class="toolpath-panel" id="toolpath-panel" style="display: none;">
@@ -319,6 +333,7 @@
          inference lowers the frame rate instead of queueing up. */
       var liveSource = document.getElementById("live-source");
       var liveDevice = document.getElementById("live-device");
+      var shotDevice = document.getElementById("shot-device");
       var camVideo = document.createElement("video");
       camVideo.muted = true;
       camVideo.playsInline = true;
@@ -339,15 +354,18 @@
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
         navigator.mediaDevices.enumerateDevices().then(function (devs) {
           var cams = devs.filter(function (d) { return d.kind === "videoinput"; });
-          var current = liveDevice.value;
-          liveDevice.innerHTML = "";
-          cams.forEach(function (d, i) {
-            var o = document.createElement("option");
-            o.value = d.deviceId;
-            o.textContent = d.label || ("Camera " + (i + 1));
-            liveDevice.appendChild(o);
+          [liveDevice, shotDevice].forEach(function (select) {
+            var current = select.value;
+            select.innerHTML = "";
+            cams.forEach(function (d, i) {
+              var o = document.createElement("option");
+              o.value = d.deviceId;
+              o.textContent = d.label || ("Camera " + (i + 1));
+              select.appendChild(o);
+            });
+            if (current) select.value = current;
           });
-          if (current) liveDevice.value = current;
+          shotDevice.style.display = shotDevice.options.length > 1 ? "" : "none";
           liveDevice.style.display =
             liveSource.value === "browser" && liveDevice.options.length ? "" : "none";
         });
@@ -494,6 +512,7 @@
         } else {
           stopStream();
         }
+        closeShot();
 
         /* A correction is per IMAGE, and the two views have separate file
            pickers — so "carries into Toolpath mode automatically" only holds if
@@ -523,7 +542,7 @@
         });
 
       // Free the camera when the tab is closed or navigated away from.
-      window.addEventListener("pagehide", stopStream);
+      window.addEventListener("pagehide", function () { stopStream(); closeShot(); });
 
       // Problems with the AI model matter on every tab; what it runs on is a detail.
       function warnModel(message) {
@@ -1411,6 +1430,7 @@
       function showControls(prefix, file) {
         document.getElementById(prefix + "-prompt").hidden = true;
         document.getElementById(prefix + "-choose").hidden = false;
+        if (prefix === "toolpath") document.getElementById("toolpath-shoot").hidden = false;
         document.getElementById(prefix + "-controls").hidden = false;
         document.getElementById(prefix + "-name").textContent = file.name;
       }
@@ -2166,6 +2186,7 @@
       function loadToolpathFile(file) {
         if (!file) return;
 
+        closeShot();
         sourceFile = file;
         lastFileName = file.name.replace(/\.[^.]+$/, "");
         pickedCorners = [];
@@ -2216,6 +2237,114 @@
         var file = toolpathInput.files && toolpathInput.files[0];
         toolpathInput.value = ""; // allow re-selecting the same file
         if (file) loadToolpathFile(file);
+      });
+
+      /* ---------------------------------------------------------------- */
+      /* Take photo: a live view to aim with, then ONE still. Planning      */
+      /* always works from that still, never from the moving picture.       */
+      /* ---------------------------------------------------------------- */
+
+      var toolpathStage = document.getElementById("toolpath-stage");
+      var shot = document.getElementById("shot");
+      var shotVideo = document.getElementById("shot-video");
+      var shotNote = document.getElementById("shot-note");
+      var shotTake = document.getElementById("shot-take");
+      var shotRun = 0; // a camera that answers after Cancel is switched off again
+
+      function stopShotCamera() {
+        shotRun++;
+        shotTake.disabled = true;
+        if (shotVideo.srcObject) {
+          shotVideo.srcObject.getTracks().forEach(function (track) { track.stop(); });
+          shotVideo.srcObject = null;
+        }
+      }
+
+      function shotError(message) {
+        stopShotCamera();
+        shotNote.textContent = message + " You can still use Choose photo.";
+      }
+
+      function startShotCamera() {
+        stopShotCamera();
+        var run = shotRun;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return shotError("This window cannot access cameras.");
+        }
+        shotNote.textContent = "Connecting to camera…";
+        var video = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+        if (shotDevice.value) video.deviceId = { exact: shotDevice.value };
+
+        navigator.mediaDevices.getUserMedia({ video: video, audio: false })
+          .then(function (stream) {
+            if (run !== shotRun) {
+              stream.getTracks().forEach(function (track) { track.stop(); });
+              return;
+            }
+            shotVideo.srcObject = stream;
+            stream.getVideoTracks()[0].addEventListener("ended", function () {
+              if (run === shotRun) shotError("The camera was disconnected.");
+            });
+            return shotVideo.play().then(function () {
+              if (run !== shotRun) return;
+              refreshDevices(); // labels only appear once permission is granted
+              shotNote.textContent = "Get all four tape markers in the picture.";
+              shotTake.disabled = false;
+              shotTake.focus();
+            });
+          })
+          .catch(function (err) {
+            if (run !== shotRun) return;
+            shotError(
+              "Camera unavailable (" + (err && err.message ? err.message : err) +
+              "). Close other apps using the camera and check Windows Settings > " +
+              "Privacy & security > Camera."
+            );
+          });
+      }
+
+      function closeShot() {
+        if (shot.hidden) return;
+        stopShotCamera();
+        shot.hidden = true;
+        toolpathStage.classList.remove("is-shooting");
+      }
+
+      Array.prototype.forEach.call(MODES.toolpath.querySelectorAll("[data-shoot]"), function (button) {
+        button.addEventListener("click", function () {
+          if (!shotDevice.value) shotDevice.value = liveDevice.value;
+          shot.hidden = false;
+          toolpathStage.classList.add("is-shooting");
+          document.getElementById("shot-cancel").focus();
+          startShotCamera();
+        });
+      });
+
+      shotDevice.addEventListener("change", startShotCamera);
+
+      document.getElementById("shot-cancel").addEventListener("click", function () {
+        closeShot();
+        var button = document.getElementById("toolpath-shoot");
+        (button.hidden ? toolpathStage.querySelector("[data-shoot]") : button).focus();
+      });
+
+      shotTake.addEventListener("click", function () {
+        shotTake.disabled = true; // one photo per press
+        var run = shotRun;
+        var still = document.createElement("canvas");
+        still.width = shotVideo.videoWidth;
+        still.height = shotVideo.videoHeight;
+        still.getContext("2d").drawImage(shotVideo, 0, 0);
+        still.toBlob(function (blob) {
+          if (run !== shotRun) return;
+          if (!blob) return shotError("The photo could not be taken.");
+          var now = new Date();
+          var stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate(),
+                       now.getHours(), now.getMinutes(), now.getSeconds()]
+            .map(function (n) { return ("0" + n).slice(-Math.max(2, String(n).length)); }).join("-");
+          loadToolpathFile(new File([blob], "wall-" + stamp + ".jpg", { type: "image/jpeg" }));
+          document.getElementById("toolpath-shoot").focus();
+        }, "image/jpeg", 0.95);
       });
 
       pickBtn.addEventListener("click", function () {

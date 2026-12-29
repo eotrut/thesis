@@ -120,6 +120,8 @@ Camera View offers two sources:
 
 If no camera shows up, check **Windows Settings › Privacy & security › Camera**, which needs "Let desktop apps access your camera" turned on, and close Zoom, Teams or the Camera app.
 
+In **Toolpath**, **Take photo** opens the same kind of camera view to aim with, then takes one still and plans from it. The camera is switched off right after. The photo is not saved to disk. **Choose photo** still takes a file, such as one from a phone.
+
 ## Logs
 
 `%LOCALAPPDATA%\AURA\logs\aura-desktop.log`, with the previous run kept as `aura-desktop.log.1`. The startup lines say which device inference runs on, for example:

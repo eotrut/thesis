@@ -184,6 +184,7 @@ body { padding-left: var(--side); }
 }
 .page-bar h1 { flex: none; margin: 0; font-size: 1.55rem; }
 .page-bar .btn { flex: none; margin-left: auto; padding-block: 9px; }
+.page-bar .btn:not([hidden]) ~ .btn { margin-left: 0; }
 .photo-name {
   min-width: 0;
   overflow: hidden;
@@ -1067,8 +1068,20 @@ body { padding-left: var(--side); }
 .stage > :is(.stage-empty, .stage-media, .video-placeholder) { grid-column: 1 / -1; place-self: center; }
 .stage-media { max-width: 100%; max-height: 100%; border-radius: 8px; }
 .stage-empty { text-align: center; }
-.stage-empty .icon { width: 44px; height: 44px; }
+.stage-empty > .icon { width: 44px; height: 44px; }
 .stage-empty p { margin: 8px 0 20px; }
+.stage-empty .btn-row { justify-content: center; }
+
+/* Taking a photo: only the camera view shows, whatever was on screen before. */
+.stage.is-shooting > :not(.shot), .work:has(.is-shooting) > .insp { display: none; }
+.page-bar:has(+ .work .is-shooting) [data-shoot] { visibility: hidden; }
+.work:has(.is-shooting) { grid-template-columns: minmax(0, 1fr); }
+.stage > .shot { grid-row: 1 / -1; grid-column: 1 / -1; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 14px; min-height: 0; }
+.shot-note { max-width: 70ch; margin: 0; justify-self: center; font-weight: 600; text-align: center; }
+.shot-frame { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; }
+.shot-frame video { max-width: 100%; max-height: 100%; border-radius: 8px; }
+.shot-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.shot-controls .select { width: auto; max-width: 280px; }
 .stage > .pick-hint { grid-row: 1; grid-column: 1 / -1; justify-self: center; margin: 0 0 14px; }
 .stage.is-wide > .toolpath-panel { grid-column: 1 / -1; }
 .stage.is-wide > .key { grid-row: 3; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
@@ -1146,7 +1159,7 @@ body { padding-left: var(--side); }
   .is-workspace main { height: auto; }
   .work { grid-template-columns: minmax(0, 1fr); }
   .stage { min-height: 320px; }
-  .stage-media, .toolpath-panel canvas { max-height: 72vh; }
+  .stage-media, .toolpath-panel canvas, .shot-frame video { max-height: 72vh; }
   .insp { border-left: 0; }
 }
 

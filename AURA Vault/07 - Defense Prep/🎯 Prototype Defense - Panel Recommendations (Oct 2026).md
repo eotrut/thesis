@@ -379,13 +379,14 @@ Source: https://github.com/eotrut/thesis (public). `BUILD-INFO.txt` names the co
 - **Dashboard:** two start buttons and three status lines (AI, camera, robot). Warns when the backup model is running.
 - **Color Recommendation:** Room photo, Preferences, Your palette. Original and recoloured wall side by side, uncropped, with a small picture of the wall in each suggested colour.
 - **Camera View:** picture left, controls right, no page scrolling at full size. The mask editor shows the whole photo beside its tools. The made-up mask shapes on video clips are gone.
+- **Take photo in Toolpath** (Kurt, same day): shows the camera to aim with, takes one still, switches the camera off and plans from the still. Planning is never done on live video.
 - **Bugs fixed:** Download could save the previous photo's G-code under the new photo's name; cancelling corner picking lost the calibration; Live Feed hid AI errors; a late answer for an old photo could replace a newer one.
 
 **Checked** in the real app window with `samples/wall_01_front_normal.jpg`: calibrated plan 118 rows, 1.850 m²; brush and smart select; colour scan, templates, error messages, keyboard focus, text contrast, narrow windows. The desktop shell, credits, colour template, mask correction and toolpath tests pass.
 
 **Still open**
 - Live Feed was tested with a stand-in picture. Try it with the real webcam, including "Backend camera".
-- The Toolpath tab takes a photo file only. It has no button to take the photo from the camera.
+- **Take photo** in Toolpath was tested with a stand-in camera only. Try it with the real one. The photo is not saved to disk.
 - The colour logic names the brown `#73634B` "Forest Green".
 - Y travel, margin and spray width are still provisional.
 - `style.css` still carries unused rules from the website copy.
