@@ -60,6 +60,8 @@ from color_recommender import (  # noqa: E402
 from color_templates import templates_payload  # noqa: E402
 from credits import credits_payload  # noqa: E402
 from coordinate_mapping import (  # noqa: E402
+    MARKER_HEIGHT_MM,
+    MARKER_WIDTH_MM,
     WALL_HEIGHT_MM,
     WALL_WIDTH_MM,
     CalibrationError,
@@ -87,6 +89,11 @@ from smart_select import (  # noqa: E402
 )
 from smart_select import status as smart_select_status  # noqa: E402
 from toolpath_generator import (  # noqa: E402
+    NOZZLE_WIDTH_MM,
+    STEP_OVER_MM,
+    TRAVEL_MARGIN_MM,
+    TRAVEL_X_MM,
+    TRAVEL_Y_MM,
     SoftLimitError,
     ToolpathError,
     events_to_gcode,
@@ -1406,6 +1413,19 @@ def api_status():
         "torch_version": torch_facts["torch_version"],
         "torch_cuda_version": torch_facts["torch_cuda_version"],
         "gpu_memory_gb": torch_facts["gpu_memory_gb"],
+        # The rig's numbers, straight from the constants the planner uses, so
+        # the pages never carry their own copy that can go stale.
+        "machine": {
+            "travel_mm": [TRAVEL_X_MM, TRAVEL_Y_MM],
+            "margin_mm": TRAVEL_MARGIN_MM,
+            "reach_mm": [
+                TRAVEL_X_MM - 2 * TRAVEL_MARGIN_MM,
+                TRAVEL_Y_MM - 2 * TRAVEL_MARGIN_MM,
+            ],
+            "nozzle_width_mm": NOZZLE_WIDTH_MM,
+            "step_over_mm": STEP_OVER_MM,
+            "marker_mm": [MARKER_WIDTH_MM, MARKER_HEIGHT_MM],
+        },
     }
     payload.update(model_status)
     return jsonify(payload)

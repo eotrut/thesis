@@ -13,14 +13,13 @@
   <main>
     <div class="container">
       <div class="page-header">
-        <p class="eyebrow">System Dashboard</p>
-        <h1>Robot Status Overview</h1>
-        <p>Live operational state of the AURA gantry, segmentation pipeline, and current painting session.</p>
+        <h1>Dashboard</h1>
+        <p>What AURA is running on right now, and the rig measurements it plans with.</p>
       </div>
 
       <div class="grid grid-3 section" style="padding-top: 0;">
         <div class="card status-card">
-          <p class="status-label">Robot Status</p>
+          <p class="status-label">AI Engine</p>
           <span class="badge badge-idle" id="robot-status-badge">Connecting…</span>
           <p class="status-sub" id="robot-status-sub">Contacting backend…</p>
         </div>
@@ -47,18 +46,29 @@
         </div>
 
         <div class="card status-card">
-          <p class="status-label">Painting Progress</p>
-          <p class="status-value" id="progress-value">0%</p>
-          <div class="progress-track">
-            <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
-          </div>
-          <p class="status-sub">Gantry control not yet connected</p>
+          <p class="status-label">Robot</p>
+          <span class="badge badge-idle">Not connected</span>
+          <p class="status-sub">The app plans the path but can't drive the gantry yet</p>
         </div>
 
         <div class="card status-card">
           <p class="status-label">Session</p>
           <p class="status-value" id="session-date" style="font-size: 1.15rem;">—</p>
           <p class="status-sub" id="session-sub">No active session</p>
+        </div>
+      </div>
+
+      <div class="section" id="rig-section" style="padding-top: 0; display: none;">
+        <h2 class="section-title">Rig Setup</h2>
+        <div class="card">
+          <dl class="spec-list">
+            <div><dt>Side-to-side travel (X)</dt><dd id="rig-x">—</dd><p>From the start marks. Limit set on the rig.</p></div>
+            <div><dt>Up-down travel (Y)</dt><dd id="rig-y">—</dd><p>Rail length. Real travel not measured yet.</p></div>
+            <div><dt>Safety margin</dt><dd id="rig-margin">—</dd><p>Kept clear at every end. Provisional.</p></div>
+            <div><dt>Paintable per position</dt><dd id="rig-reach">—</dd><p>Travel minus the margins.</p></div>
+            <div><dt>Spray width</dt><dd id="rig-nozzle">—</dd><p id="rig-step">Placeholder until the sprayer is tested.</p></div>
+            <div><dt>Corner markers</dt><dd id="rig-marker">—</dd><p>Tape rectangle used for calibration.</p></div>
+          </dl>
         </div>
       </div>
 
@@ -154,10 +164,16 @@
       function applyStatus(status) {
         logChange("connection", "online", "Connected to AURA backend");
 
-        setBadge(robotBadge, status.robot_status, status.robot_status_class);
+        setBadge(
+          robotBadge,
+          status.model_loaded ? "Ready" : "Not loaded",
+          status.model_loaded ? "badge-connected" : "badge-error"
+        );
         robotSub.textContent = status.model_loaded
-          ? "Segmentation pipeline ready"
-          : "Segmentation model not loaded";
+          ? "Wall detection model loaded"
+          : "Wall detection model not loaded";
+
+        applyRig(status.machine);
 
         // --- Camera ---
         if (status.camera_available) {
@@ -171,9 +187,8 @@
             (status.camera_backend ? " · " + status.camera_backend : "");
         } else {
           setBadge(cameraBadge, "Not detected", "badge-error");
-          cameraSub.textContent = status.camera_error
-            ? status.camera_error.slice(0, 90)
-            : "No camera available";
+          cameraSub.textContent = "Plug in a webcam, or close other apps that are using it";
+          cameraSub.title = status.camera_error || "";
         }
         logChange(
           "camera",
@@ -245,6 +260,22 @@
             ? "CUDA active on " + status.gpu_name
             : "CUDA unavailable — running on CPU"
         );
+      }
+
+      function applyRig(rig) {
+        if (!rig) return;
+        function mm(value) { return +Number(value).toFixed(1) + " mm"; }
+        function size(pair) { return +pair[0].toFixed(1) + " × " + mm(pair[1]); }
+        function put(id, text) { document.getElementById(id).textContent = text; }
+
+        put("rig-x", mm(rig.travel_mm[0]));
+        put("rig-y", mm(rig.travel_mm[1]));
+        put("rig-margin", mm(rig.margin_mm));
+        put("rig-reach", size(rig.reach_mm));
+        put("rig-nozzle", mm(rig.nozzle_width_mm));
+        put("rig-step", "Rows " + mm(rig.step_over_mm) + " apart. Placeholder until the sprayer is tested.");
+        put("rig-marker", size(rig.marker_mm));
+        document.getElementById("rig-section").style.display = "block";
       }
 
       function applyOffline(message) {

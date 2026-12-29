@@ -267,7 +267,10 @@ Polled by the dashboard every 3 s.
                       "detection_count": 6, "inference_ms": 179.2,
                       "source": "upload", "age_seconds": 4.2,
                       "frames_processed": 12 },
-  "torch_version": "2.5.1+cu121", "torch_cuda_version": "12.1"
+  "torch_version": "2.5.1+cu121", "torch_cuda_version": "12.1",
+  "machine": { "travel_mm": [900.0, 2489.2], "margin_mm": 50.0,
+               "reach_mm": [800.0, 2389.2], "nozzle_width_mm": 25.0,
+               "step_over_mm": 20.0, "marker_mm": [1371.6, 2743.2] }
 }
 ```
 
@@ -537,6 +540,8 @@ either way, but the confidence and mask quality are optimistic.
 | `AURA_STREAM_FPS` | `15` | Stream frame-rate cap |
 | `AURA_WALL_WIDTH_MM` | `1000` | Wall width assumed by the **uncalibrated** toolpath fallback (ignored once `corners` are supplied) |
 | `AURA_WALL_HEIGHT_MM` | `1000` | Wall height, same caveat |
+| `AURA_MARKER_WIDTH_MM` | `1371.6` | Taped marker rectangle, width. Pre-fills the desktop app's calibration form; not the gantry's reach |
+| `AURA_MARKER_HEIGHT_MM` | `2743.2` | Same, height |
 | `AURA_NOZZLE_WIDTH_MM` | `25` | Spray deposition width — **placeholder**; measure it on the built rig before quoting coverage |
 | `AURA_SPRAY_OVERLAP` | `0.2` | Overlap between passes; `step_over = nozzle_width × (1 − overlap)` |
 | `AURA_TRAVEL_X_MM` | `900.0` | Usable X travel from the start marks (rail is 3.75 ft / 1143 mm). Toolpath is clipped to this |
@@ -563,9 +568,9 @@ Override the port once with `?api=http://localhost:5050` — it is remembered in
 - The colour **palette** itself is still the fixed demo list; only the wall
   region is real. K-means + harmony rules per the vault's Color Recommendation
   Module note are not implemented here.
-- Painting progress on the dashboard is a placeholder — no gantry/serial link.
-  `/api/toolpath` plans the path and emits G-code, but nothing sends it: the
-  pyserial link to the Arduino is Phase 2.
+- The app does not drive the gantry. `/api/toolpath` plans the path and emits
+  G-code; `serial_ctrl.py` sends a downloaded file to the Arduino from the
+  command line (X only so far, the Y rail is not mounted).
 - Toolpath **calibration** is the uncalibrated fallback unless corner pixels are
   passed in by hand. Detecting the markers in the frame automatically is a
   separate task, so today's millimetre figures are scale assumptions.

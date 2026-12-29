@@ -13,9 +13,8 @@
   <main>
     <div class="container">
       <div class="page-header">
-        <p class="eyebrow">Camera &amp; Masking View</p>
-        <h1>Camera / Masking View</h1>
-        <p>Monitor the live camera feed or review a captured recording, with segmentation overlays for each painting stage.</p>
+        <h1>Camera View</h1>
+        <p>Check what AURA sees as wall, fix the mask if needed, then plan the spray path.</p>
       </div>
 
       <div class="mode-tabs">
@@ -48,18 +47,18 @@
           </div>
 
           <div class="overlay-toggles" data-toggle-group="live">
-            <button class="btn btn-toggle btn-secondary is-active" data-overlay="pre">Pre-Painting</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="during">During Painting</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="post">Post-Painting</button>
+            <button class="btn btn-toggle btn-secondary is-active" data-overlay="pre">Original</button>
+            <button class="btn btn-toggle btn-secondary" data-overlay="during">Wall only</button>
+            <button class="btn btn-toggle btn-secondary" data-overlay="post">Wall + obstacles</button>
           </div>
 
           <div class="overlay-legend">
-            <span><span class="swatch-dot" style="background:#94A3B8;"></span>Pre-Painting — raw feed, no mask applied</span>
-            <span><span class="swatch-dot" style="background:#22C55E;"></span>During Painting — paintable wall region only</span>
-            <span><span class="swatch-dot" style="background:#EAB308;"></span>Post-Painting — adds non-paintable regions in amber</span>
+            <span><span class="swatch-dot" style="background:#94A3B8;"></span>Original — camera feed, no mask</span>
+            <span><span class="swatch-dot" style="background:#22C55E;"></span>Wall only — what can be painted, in green</span>
+            <span><span class="swatch-dot" style="background:#EAB308;"></span>Wall + obstacles — adds what to avoid, in amber</span>
           </div>
 
-          <p class="demo-note" id="live-meta">Stream served by the AURA backend at /api/stream</p>
+          <p class="demo-note" id="live-meta"></p>
         </div>
       </section>
 
@@ -67,7 +66,7 @@
       <section id="upload-mode" class="section" style="padding-top: 0; display: none;">
         <div class="card">
           <div id="upload-prompt">
-            <p class="status-label" style="margin-bottom: 14px;">Upload a recorded clip or still frame to review with overlays</p>
+            <p class="upload-label">Choose a wall photo or clip to review</p>
             <input type="file" id="playback-input" accept="image/*,video/*" />
           </div>
 
@@ -98,15 +97,15 @@
           </div>
 
           <div class="overlay-toggles" data-toggle-group="upload" id="upload-toggles" style="display: none;">
-            <button class="btn btn-toggle btn-secondary is-active" data-overlay="pre">Pre-Painting</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="during">During Painting</button>
-            <button class="btn btn-toggle btn-secondary" data-overlay="post">Post-Painting</button>
+            <button class="btn btn-toggle btn-secondary is-active" data-overlay="pre">Original</button>
+            <button class="btn btn-toggle btn-secondary" data-overlay="during">Wall only</button>
+            <button class="btn btn-toggle btn-secondary" data-overlay="post">Wall + obstacles</button>
           </div>
 
           <div class="overlay-legend" id="upload-legend" style="display: none;">
-            <span><span class="swatch-dot" style="background:#94A3B8;"></span>Pre-Painting — original frame</span>
-            <span><span class="swatch-dot" style="background:#22C55E;"></span>During Painting — paintable wall region only</span>
-            <span><span class="swatch-dot" style="background:#EAB308;"></span>Post-Painting — adds non-paintable regions in amber</span>
+            <span><span class="swatch-dot" style="background:#94A3B8;"></span>Original — the photo, no mask</span>
+            <span><span class="swatch-dot" style="background:#22C55E;"></span>Wall only — what can be painted, in green</span>
+            <span><span class="swatch-dot" style="background:#EAB308;"></span>Wall + obstacles — adds what to avoid, in amber</span>
           </div>
 
           <!-- Manual mask correction. The same corrected mask is used by the
@@ -126,20 +125,17 @@
 
       <!-- Toolpath Mode -->
       <section id="toolpath-mode" class="section" style="padding-top: 0; display: none;">
-        <div class="notice-banner" style="margin-bottom: 20px;">
-          <span>⚠️</span>
+        <div class="notice-banner" id="toolpath-calibration-banner" style="margin-bottom: 20px;">
+          <span id="toolpath-calibration-icon">⚠️</span>
           <span id="toolpath-calibration-note">
-            Uncalibrated preview — the gantry and its corner markers do not exist yet, so
-            the frame is assumed to be filled edge-to-edge by a wall of the configured size.
-            Every millimetre figure below is a scale assumption, not a measurement.
+            Load a photo, then click its four tape markers. Until you do, sizes are only a
+            rough guess and the plan is not safe to run.
           </span>
         </div>
 
         <div class="card">
           <div id="toolpath-prompt">
-            <p class="status-label" style="margin-bottom: 14px;">
-              Upload a still frame to plan the spray path over it
-            </p>
+            <p class="upload-label">Choose a wall photo to plan the spray path</p>
             <input type="file" id="toolpath-input" accept="image/*" />
           </div>
 
@@ -158,6 +154,7 @@
             <span><span class="swatch-dot" style="background:#22C55E;"></span>Paint pass — spray on (G1)</span>
             <span><span class="swatch-dot" style="background:#F43F5E;"></span>Travel move — spray off (G0)</span>
             <span><span class="swatch-dot" style="background:#EAB308;"></span>Non-paintable region — routed around</span>
+            <span id="tp-reach-legend"><span class="swatch-dot" style="background:#38BDF8;"></span>Robot's reach from this position</span>
           </div>
 
           <p class="demo-note" id="toolpath-meta"></p>
@@ -177,23 +174,22 @@
           <p class="correction-note" id="toolpath-correction-note" style="display: none;"></p>
 
           <!-- Corner-marker calibration. The four clicked points are image
-               pixels; the envelope size below says where those same points sit
-               in the gantry's own coordinate frame, which is what makes the
-               resulting G-code directly executable. -->
+               pixels; the marker size below says how far apart they really are.
+               That sets the scale. How far the gantry can reach is separate:
+               the backend clips the plan to AURA_TRAVEL_*_MM. -->
           <div class="calibration-block" id="toolpath-calibration" style="display: none;">
-            <h4>Corner-marker calibration</h4>
+            <h4>Calibrate with the tape markers</h4>
             <p class="demo-note" style="margin-top: 0;">
-              Mark the four corners of the gantry's reachable working area on the wall, then
-              click them here in order. Their millimetre positions are taken from the envelope
-              size below, so the plan comes out in the machine's own coordinate frame rather
-              than an arbitrary one.
+              Click the centre of each marker, starting at the top left and going clockwise.
+              The size is the real distance between markers, measured with a tape. It can be
+              bigger than the robot's reach; the plan is cut to fit.
             </p>
 
             <div class="field-row">
-              <label for="tp-envelope-w">Envelope width (mm)</label>
-              <input type="number" id="tp-envelope-w" value="1000" min="1" step="10" />
-              <label for="tp-envelope-h">Envelope height (mm)</label>
-              <input type="number" id="tp-envelope-h" value="1000" min="1" step="10" />
+              <label for="tp-envelope-w">Marker width (mm)</label>
+              <input type="number" id="tp-envelope-w" value="1371.6" min="1" step="any" />
+              <label for="tp-envelope-h">Marker height (mm)</label>
+              <input type="number" id="tp-envelope-h" value="2743.2" min="1" step="any" />
             </div>
 
             <div class="btn-row" style="margin-top: 14px;">
@@ -241,10 +237,8 @@
             <button class="btn btn-secondary" id="tp-download" type="button">Download .gcode</button>
           </div>
           <p class="demo-note" style="margin-top: 8px;">
-            GRBL-compatible subset — <code>G0</code> rapid (dry), <code>G1</code> paint move,
-            <code>M3</code>/<code>M5</code> spray on/off. No feed rate is emitted: motion tuning
-            happens against the built rig, and a value invented here would become the one the
-            machine runs at.
+            The robot's move list. <code>G0</code> moves dry, <code>G1</code> moves while painting,
+            <code>M3</code>/<code>M5</code> turn the spray on and off. Speed is set on the Arduino.
           </p>
           <details class="gcode-details">
             <summary id="tp-gcode-summary">Show program</summary>
@@ -395,6 +389,8 @@
             liveDevice.appendChild(o);
           });
           if (current) liveDevice.value = current;
+          liveDevice.style.display =
+            liveSource.value === "browser" && liveDevice.options.length ? "" : "none";
         });
       }
 
@@ -426,10 +422,11 @@
             if (run !== camRun) return;
             livePlaceholder.style.display = "flex";
             liveStream.style.display = "none";
+            livePlaceholder.classList.add("is-error");
             livePlaceholderText.textContent =
-              "Camera unavailable: " + (err && err.message ? err.message : err) +
-              ". Check Windows Settings > Privacy & security > Camera, close other apps " +
-              "using the camera, or switch Camera to \"Backend camera\".";
+              "Camera unavailable (" + (err && err.message ? err.message : err) +
+              "). Close other apps using the camera, check Windows Settings > Privacy & " +
+              "security > Camera, or switch to \"Backend camera\" above.";
           });
       }
 
@@ -471,9 +468,11 @@
         liveActive = true;
 
         livePlaceholder.style.display = "flex";
+        livePlaceholder.classList.remove("is-error");
         livePlaceholderText.textContent = "Connecting to camera…";
         liveStream.style.display = "none";
-        liveDevice.style.display = liveSource.value === "browser" ? "" : "none";
+        liveDevice.style.display =
+          liveSource.value === "browser" && liveDevice.options.length ? "" : "none";
 
         if (liveSource.value === "browser") {
           liveStream.removeAttribute("src");
@@ -574,11 +573,11 @@
       // Show which device the inference is running on, once.
       window.AURA.apiFetch("/api/status", { timeoutMs: 8000 })
         .then(function (status) {
-          var bits = ["Stream served by the AURA backend at /api/stream"];
+          var bits = [];
           if (status.model_loaded) {
             bits.push(status.model + " on " + status.device_name);
           } else {
-            bits.push("model not loaded — stream shows the raw feed");
+            bits.push("Model not loaded — showing the raw feed");
           }
           if (status.using_fallback_model) {
             bits.push("FALLBACK model, not the fine-tuned AURA weights");
@@ -1676,10 +1675,19 @@
       var COLOR_PAINT = "#22C55E";
       var COLOR_TRAVEL = "#F43F5E";
       var COLOR_OBSTACLE = "#EAB308";
+      var COLOR_REACH = "#38BDF8";
 
       // Backing-store width. The canvas is scaled to the container by CSS, so
       // this only sets render sharpness; the height follows the wall's aspect.
+      // Tall frames are limited by height instead: they are shown shorter than
+      // the window, and an oversized store would shrink lines to hairlines.
       var CANVAS_WIDTH = 1200;
+      var CANVAS_MAX_HEIGHT = 1300;
+
+      function sizeCanvas(aspect) {
+        canvas.width = Math.max(1, Math.round(Math.min(CANVAS_WIDTH, CANVAS_MAX_HEIGHT / aspect)));
+        canvas.height = Math.max(1, Math.round(canvas.width * aspect));
+      }
 
       // Must match CORNER_LABELS in backend/coordinate_mapping.py — the backend
       // rejects any other ordering, and its error message names these.
@@ -1691,6 +1699,19 @@
       var sourceImage = null;    // decoded frame, reused across re-plans
       var pickedCorners = [];    // [[x_px, y_px], ...] in the SOURCE image's pixels
       var pickMode = false;
+
+      // Start from the marker size the backend knows, unless already edited.
+      var markerEdited = false;
+      [envelopeW, envelopeH].forEach(function (input) {
+        input.addEventListener("input", function () { markerEdited = true; });
+      });
+      window.AURA.apiFetch("/api/status", { timeoutMs: 8000 })
+        .then(function (status) {
+          if (markerEdited || !status.machine) return;
+          envelopeW.value = status.machine.marker_mm[0];
+          envelopeH.value = status.machine.marker_mm[1];
+        })
+        .catch(function () { /* the values in the form already match the tape */ });
 
       function setToolpathStatus(message, state) {
         if (!message) {
@@ -1798,8 +1819,12 @@
         var wall = wallSize(data.calibration);
         var ctx = canvas.getContext("2d");
 
-        canvas.width = CANVAS_WIDTH;
-        canvas.height = Math.max(1, Math.round(CANVAS_WIDTH * (wall.h / wall.w)));
+        // Calibrated: the wall's own shape. Uncalibrated: the photo's shape, since
+        // the assumed wall size says nothing about it and would squash the picture.
+        var aspect = data.calibration_mode !== "homography" && image
+          ? image.naturalHeight / image.naturalWidth
+          : wall.h / wall.w;
+        sizeCanvas(aspect);
 
         var sx = canvas.width / wall.w;
         var sy = canvas.height / wall.h;
@@ -1864,6 +1889,20 @@
         });
         ctx.stroke();
 
+        // How far the gantry gets from here: travel less the margin at each end.
+        // Only drawn once calibrated; on a guessed scale it would mislead.
+        var travel = data.travel_envelope_mm;
+        var margin = data.travel_margin_mm;
+        if (travel && data.calibration_mode === "homography") {
+          ctx.setLineDash([14, 8]);
+          ctx.strokeStyle = COLOR_REACH;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(
+            margin * sx, margin * sy,
+            (travel[0] - 2 * margin) * sx, (travel[1] - 2 * margin) * sy
+          );
+        }
+
         ctx.setLineDash([]);
         ctx.strokeStyle = COLOR_PAINT;
         ctx.lineWidth = 2.5;
@@ -1898,10 +1937,10 @@
           clipNotice.style.display = "flex";
           clipText.textContent =
             data.clipped_pct.toFixed(1) + "% of this wall section (" + leftover +
-            " m²) is outside the gantry's current reach — reposition the gantry, " +
-            "re-calibrate, and run again to cover the rest. Reachable travel is " +
+            " m²) is out of reach from this position. Slide the robot over, re-calibrate " +
+            "and plan again to cover the rest. It travels " +
             data.travel_envelope_mm[0] + " × " + data.travel_envelope_mm[1] +
-            " mm, less a " + data.travel_margin_mm + " mm homing margin at each end.";
+            " mm, with " + data.travel_margin_mm + " mm kept clear at each end.";
         } else {
           clipNotice.style.display = "none";
         }
@@ -1909,18 +1948,21 @@
         gcodeEl.textContent = data.gcode.join("\n");
         gcodeSummary.textContent = "Show program (" + data.gcode.length + " lines)";
 
+        var calibrated = data.calibration_mode === "homography";
+        document.getElementById("toolpath-calibration-banner")
+          .classList.toggle("is-ok", calibrated);
+        document.getElementById("toolpath-calibration-icon").textContent =
+          calibrated ? "✓" : "⚠️";
+        document.getElementById("tp-reach-legend").style.display = calibrated ? "" : "none";
+
         if (data.calibration_mode === "homography") {
           toolpathNote.textContent =
-            "Calibrated from corner markers — millimetre figures follow the measured " +
-            "envelope geometry, and the frame behind the path has been rectified into " +
-            "wall space. If that background looks skewed or stretched, a corner was " +
-            "mis-clicked: re-pick before trusting the numbers.";
+            "Calibrated from your markers. The photo has been flattened to a front-on view; " +
+            "if it looks skewed, a corner was mis-clicked, so pick them again.";
 
-          /* The detected wall can extend past the four markers, and the
-             transform happily extrapolates out there — which produces
-             coordinates the gantry cannot reach. Nothing clips the path yet, so
-             say so rather than handing over G-code that would drive the machine
-             into its limits. */
+          /* The backend already clips the plan to the gantry's reach. If that
+             reach is bigger than the marker rectangle, positions past the
+             markers are extrapolated rather than measured, so say so. */
           var wall = wallSize(data.calibration);
           var bounds = data.bounds_mm || [0, 0, 0, 0];
           var slack = 0.5; // mm, ignore rounding at the edges
@@ -1928,18 +1970,13 @@
           if (bounds[0] < -slack || bounds[1] < -slack ||
               bounds[2] > wall.w + slack || bounds[3] > wall.h + slack) {
             toolpathNote.textContent +=
-              " ⚠ This plan runs outside the envelope — bounds are [" +
-              bounds.join(", ") + "] mm against a 0,0 → " + wall.w + "," + wall.h +
-              " mm reachable area. The detected wall is larger than the markers " +
-              "enclose, so those moves are not executable. Re-pick corners around " +
-              "the whole wall, or treat the out-of-range moves as needing clipping " +
-              "before this is sent to the machine.";
+              " Part of this plan is outside the markers, where positions are estimated " +
+              "and less accurate.";
           }
         } else {
           toolpathNote.textContent =
-            "Uncalibrated preview — no corner markers, so the frame is assumed to be " +
-            "filled edge-to-edge by a wall of the configured size. Every millimetre " +
-            "figure below is a scale assumption, not a measurement.";
+            "Preview only: not calibrated yet, so sizes are a rough guess. Pick the four " +
+            "tape markers below before using this plan on the robot.";
         }
       }
 
@@ -1952,11 +1989,7 @@
         if (!sourceImage) return;
         var ctx = canvas.getContext("2d");
 
-        canvas.width = CANVAS_WIDTH;
-        canvas.height = Math.max(
-          1,
-          Math.round(CANVAS_WIDTH * (sourceImage.naturalHeight / sourceImage.naturalWidth))
-        );
+        sizeCanvas(sourceImage.naturalHeight / sourceImage.naturalWidth);
 
         ctx.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
 
@@ -1965,7 +1998,7 @@
 
         if (pickedCorners.length > 1) {
           ctx.strokeStyle = "#38BDF8";
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 3;
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
           pickedCorners.forEach(function (point, i) {
@@ -1983,7 +2016,7 @@
           var y = point[1] * sy;
 
           ctx.beginPath();
-          ctx.arc(x, y, 11, 0, Math.PI * 2);
+          ctx.arc(x, y, 18, 0, Math.PI * 2);
           ctx.fillStyle = "#38BDF8";
           ctx.fill();
           ctx.strokeStyle = "#2B2A28";
@@ -1991,7 +2024,7 @@
           ctx.stroke();
 
           ctx.fillStyle = "#2B2A28";
-          ctx.font = "bold 15px sans-serif";
+          ctx.font = "bold 23px sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(String(i + 1), x, y + 1);
@@ -2013,7 +2046,7 @@
         pickHint.style.display = "block";
         pickHint.textContent = count < 4
           ? "Click the " + CORNER_LABELS[count] + " corner marker (" + (count + 1) + " of 4)"
-          : "All 4 corners set — check the envelope size, then plan with these corners.";
+          : "All 4 corners set — check the marker size, then plan with these corners.";
       }
 
       function setPickMode(active) {
@@ -2095,8 +2128,7 @@
           var wallH = Math.max(1, parseFloat(envelopeH.value) || 0);
 
           formData.append("corners", JSON.stringify(corners));
-          // The picked markers ARE the envelope corners, so their millimetre
-          // positions are the envelope rectangle, origin at its top-left.
+          // Marker positions in mm: the taped rectangle, origin at its top-left.
           formData.append("wall_corners", JSON.stringify([
             [0, 0], [wallW, 0], [wallW, wallH], [0, wallH]
           ]));
@@ -2235,7 +2267,8 @@
         var url = URL.createObjectURL(blob);
         var link = document.createElement("a");
         link.href = url;
-        link.download = "aura_" + (lastFileName || "toolpath") + ".gcode";
+        link.download = "aura_" + (lastFileName || "toolpath") +
+          (lastToolpath.calibration_mode === "homography" ? "" : "_UNCALIBRATED") + ".gcode";
         document.body.appendChild(link);
         link.click();
         link.remove();

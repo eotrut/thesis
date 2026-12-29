@@ -66,6 +66,13 @@ logger = logging.getLogger("aura.mapping")
 WALL_WIDTH_MM = float(os.environ.get("AURA_WALL_WIDTH_MM", "1000"))
 WALL_HEIGHT_MM = float(os.environ.get("AURA_WALL_HEIGHT_MM", "1000"))
 
+# The taped corner-marker rectangle, centre to centre: 4.5 ft x 9 ft, measured
+# 2026-10-21 (samples/wall_measurements.md). The app pre-fills its calibration
+# form with this. It is the tape on the wall, NOT the gantry's reach, which is
+# AURA_TRAVEL_*_MM in toolpath_generator.py.
+MARKER_WIDTH_MM = float(os.environ.get("AURA_MARKER_WIDTH_MM", "1371.6"))
+MARKER_HEIGHT_MM = float(os.environ.get("AURA_MARKER_HEIGHT_MM", "2743.2"))
+
 # Below this the perspective divisor is treated as degenerate: the point has
 # been projected onto (or past) the transform's horizon line, where millimetre
 # coordinates are meaningless rather than merely inaccurate.

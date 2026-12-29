@@ -168,17 +168,19 @@ against them reflect the model against its own output, not fresh ground truth.
 
 ## Model performance
 
-YOLOv8n-seg (COCO-pretrained, fine-tuned) · 300 images · 2 classes (`wall`, `non-paintable`)
+YOLOv8n-seg (COCO-pretrained, fine-tuned) · 1,000 images · 2 classes (`wall`, `non-paintable`)
 · 100 epochs, early stopping patience 20 · 640×640 · trained on a Kaggle Tesla T4.
 
 | Metric | Value |
 |---|---|
-| mAP@0.50 | 0.780 |
-| mAP@0.50–0.95 | 0.548 |
-| Precision | 0.845 |
-| Recall | 0.729 |
+| mAP@0.50 | 0.665 |
+| mAP@0.50–0.95 | 0.452 |
+| Precision | 0.773 |
+| Recall | 0.586 |
 
-**Preliminary** — the dataset is still expanding toward a 1,000-image target. Precision
+Mask metrics on a 101-image test set, with the correction tools unused. The earlier
+300-image model scores mAP@0.50 0.454 on the same images; its older 0.780 figure came
+from a different, 29-image test set, so the two are not comparable. Precision
 exceeding recall means the model under-segments rather than over-segments, which is the
 safer failure mode for a painting robot: a missed strip can be repainted, whereas spraying
 a window cannot be undone.

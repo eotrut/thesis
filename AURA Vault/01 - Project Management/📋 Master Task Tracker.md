@@ -110,7 +110,8 @@ status: active
 - [ ] Hardware: source and mount locking swivel casters + leveling feet — see [[⚙️ Mechanical Design]]
 - [ ] Firmware/protocol: add a PWM spray-duty command to the serial protocol and Arduino sketch — see [[💧 Spray System Design]], [[🖥️ Serial Communication Protocol]]
 - [ ] **Software: update the toolpath envelope for the shortened rails** (X ~1143 mm, Y ~2489 mm, less margin) and re-measure real travel — added 2026-11-22, see [[⚙️ Mechanical Design]] § Travel Range
-  - 2026-12-28: Kurt chose **900 mm** as the X travel limit (run unloaded, 0 = start marks). `TRAVEL_X_MM` in `backend/toolpath_generator.py` changed from 1143.0 to 900.0 (not committed); with the 50 mm margin the paintable width is 800 mm. Free stroke not measured.
+  - 2026-12-28: Kurt chose **900 mm** as the X travel limit (run unloaded, 0 = start marks). `TRAVEL_X_MM` in `backend/toolpath_generator.py` changed from 1143.0 to 900.0 (committed 2026-12-28); with the 50 mm margin the paintable width is 800 mm. Free stroke not measured.
+  - 2026-12-29: desktop app now shows these numbers (Dashboard → Rig Setup) and draws the robot's reach on calibrated plans, see [[🎯 Prototype Defense - Panel Recommendations (Oct 2026)]] § Stage 6. Still open: measured X free stroke and real Y travel.
 - [ ] Update Chapter 2 RRL in the actual manuscript — **citation-verified paste text delivered to Kurt 2026-08-16** (8 of 9 sources confirmed real via web search; Huang et al. 2009 flagged unverifiable), see [[📝 Chapter 2 - Review of Related Literature]] § 2.8b and [[📝 Writing Notes & Advisor Feedback]] § 2026-08-16 — still pending paste into the live Google Doc
 
 ## Phase 7 — Prototype Defense Panel Changes: Desktop App (2026-10)
