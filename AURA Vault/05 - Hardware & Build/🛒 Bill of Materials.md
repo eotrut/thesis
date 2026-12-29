@@ -25,7 +25,7 @@ status: active
 | Limit switches | mechanical NO/NC | 4 | 60 | 240 | Shopee PH | X-min, X-max, Y-min, spare |
 | Power connectors + wiring + terminals | 18–14 AWG | set | 500 | 500 | Deeco / hardware | |
 | Screws, brackets, T-nuts, fasteners | assorted | set | 600 | 600 | Local hardware | Buy loose by weight |
-| Paint supplies (testing) | water-based acrylic | set | 800 | 800 | NBS / hardware | Strain before use |
+| Paint supplies (testing) | water-based acrylic | set | ~800 *(tentative)* | ~800 *(tentative)* | NBS / hardware | Strain before use |
 | **Contingency (~10%)** | reserve | — | — | 2,500 | — | Do not pre-allocate |
 | | | | **TOTAL** | **26,090** | | **Under PHP 35,000 ✅** |
 

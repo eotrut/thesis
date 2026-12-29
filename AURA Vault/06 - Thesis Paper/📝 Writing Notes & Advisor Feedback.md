@@ -208,3 +208,48 @@ Replace: "...and a demographic-conditioned AI-based color recommendation module 
 - Yıldırım, K., Akalın-Baskaya, A., & Hidayetoglu, M. L. (2007). Effects of indoor color on mood and cognitive performance. *Building and Environment*, *42*(9), 3233–3240. (DOI not independently located — ScienceDirect record: https://www.sciencedirect.com/science/article/abs/pii/S0360132306002289; flag for manual DOI lookup before final submission, same treatment as the He 2026 DOI issue above)
 
 **Note on Li surname collision:** the References list will now have two different "Li" first authors — Li, H.-C. (2025, clothing color-harmony ML paper, already in the list) and Li, M. (2022, elderly bedroom study, new). Different years and different first initials, so standard APA alphabetization/in-text handling keeps them distinct without extra disambiguation — just don't merge them into one entry when editing.
+
+
+## 2026-10-01 — Paper change list vs. the 18/07/2026 PDF: pending manual Doc edits
+
+Pending — nothing here is applied to the live Google Doc yet. Full find/replace text and page locations: `Claude outputs/AURA_Paper_Change_List_2026-10-01.md`.
+
+- **Scope:** only what is built and tested. Bridge, firmware and spray wording deliberately left alone (incl. the Abstract's past-tense pyserial sentence).
+- **Covers:** Abstract (mask correction + colour-module sentences), Intro p.14–15, RRL p.12 (SAM/MobileSAM) and p.14 (demographic §2.8b), Scope/Objectives (mask-correction bullet, colour inputs, fine-tuning no longer conditional), Methods p.29/32/33/36, a preliminary Results block (300-image run), References (9 new + MobileSAM).
+- **Corrections to the 2026-08-16 paste text:** MobileSAM in-text must be "C. Zhang et al. (2023)" (paper already has M. and R. Zhang 2023); its reference goes after Zhang, C., Chen (2024), not before. Huang et al. (2009) still unverifiable, still left out.
+- **Dataset:** Kurt confirmed 2026-10-01 that the dataset is complete at 1,000 annotated images. Retrain done 2026-10-03 (scored with brush and smart-select unused): mAP@0.50 0.665 vs 0.454 for the 300-image model on the same 101-image test set — see [[🔮 Segmentation Model]] Run 3 results. Results block should present both runs and explain why 0.665 < the earlier 0.780 (different, harder test set).
+- **Open:** no zero-shot baseline numbers recorded anywhere; Methods step 6 previously claimed "deep-learning-based palette recommenders" (module is K-means + rule-based harmony) — corrected in the change list.
+
+## 2026-10-01 — Master documentation for the 2 Oct submission built
+
+`Claude outputs/AURA_Master_Documentation_2026-10-01.docx` (69 pp, one Word file). Structure: 1 Revised Thesis Proposal (paper text Introduction → Testing/Prototyping, with the change-list edits already applied + a revision note), 2 Software and AI Design Elements, 3 Prototype Design, 4 IP and Legal, 5 References (78, re-alphabetized), 6 Appendices (A = updated workplan written; B–E placeholders for Kurt).
+
+- **Build status used:** frame assembly started 1 Oct; spray parts not bought; all 3 motors and 3 drivers procured (per Kurt, 2026-10-02, superseding the earlier "Y motor/driver outstanding"); test paint cost is tentative (~PHP 800).
+- **Model:** not retrained; Results still use the 300-image numbers (mAP@0.50 0.780). Dataset annotated to 1,000.
+- **Not in the doc:** Abstract (live-Doc edits A1/A2 still to do by hand); no new target dates in Appendix A (baseline months kept, status in separate columns).
+- **To confirm:** actual spend (PHP ~3,640 vs ~6,300 in different notes), patent numbers/licences (re-verify), any IP filing, Yıldırım DOI, ethics clearance.
+
+## 2026-10-15 — Desktop app (panel changes): pending paper edits
+
+The panel's software changes are built (see [[🎯 Prototype Defense - Panel Recommendations (Oct 2026)]] → Status and Build log). The paper does not describe them yet. To do by hand:
+
+- [ ] **Chapter 3 / system design: the desktop app.**
+  - The website's three working pages (Dashboard, Color Recommendation, Camera View) now run as a Windows app: `AURA.exe`, built with PyInstaller, window by pywebview. The website itself is unchanged.
+  - CPU build to hand out, plus a CUDA build. It picks the GPU when present and falls back to the CPU.
+  - Measured sizes: CPU 584 MB unpacked / 245 MB zipped; GPU 3.74 GB / 2.33 GB.
+- [ ] **Colour Recommendation: the demographic templates.**
+  - A second way in, beside the camera scan: one five-colour palette per category (7 categories).
+  - Labelled "research-supported tendency", not "popular": the studies measured preference, not popularity.
+  - Sources per palette: Van der Voordt 2017, Rapuano 2023, Hao & Guan 2025, Jiang 2020, Bogicevic 2018, Li 2022, Torres 2020 (full table in the Stage 3 Build log entry).
+  - State the rule used: the direction comes from the papers, the exact shades are AURA's.
+  - Bogicevic's colour lists come from the lead author's press quotes, not the paper's full text.
+- [ ] **UI:** warm, near-neutral theme chosen so the surroundings don't skew perceived paint colour; swatches shown on neutral patches. Fonts Fraunces + DM Sans (SIL OFL 1.1), bundled offline.
+- [ ] **Dataset description:** about 40% of the images were taken by the team with its own camera, about 60% collected online, mostly Unsplash (Unsplash License: free to use and modify, attribution not required). Add this wherever the dataset is described.
+- [ ] **IP and Legal section** (Master Documentation part 4):
+  - AURA's software is released under **AGPL-3.0** (required because it bundles Ultralytics YOLOv8, which is AGPL-3.0).
+  - Copyright: Kurt Robyn A. Manabat, Reymon G. David Jr. and Lester Usi (all three agreed, 2026-10-15). The vault's notes and thesis text are not under that licence.
+  - Third-party licences are credited in the app's Licenses screen and in `LICENSES.txt`. Source: https://github.com/eotrut/thesis.
+  - **Pending:** the adviser's answer on HAU's rules for thesis software ownership.
+- [ ] **References:** Yıldırım et al. (2007) DOI is **https://doi.org/10.1016/j.buildenv.2006.07.037** (Building and Environment 42(9), 3233–3240; checked against Crossref). This closes the "Yıldırım DOI" item in the 2026-10-01 "To confirm" list above.
+- [ ] **If inference speed is quoted:** packaged app, one test image: about 280 ms per frame on CPU, about 144 ms on the RTX 3050 (CUDA). These are single runs, not a benchmark; measure over many frames before putting a number in Results.
+

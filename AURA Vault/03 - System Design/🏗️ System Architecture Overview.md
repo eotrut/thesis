@@ -17,7 +17,7 @@ status: synced-with-manuscript
 > - **No RAMPS 1.4.** The Arduino Mega 2560 is wired **directly** to the TB6600 drivers ([[🔌 Electronics & Wiring]]). Consequence: nothing mirrors the dual-X step signal in hardware — the **firmware** must pulse both X drivers as one axis, or R-02 (racking) is unmitigated.
 > - **No G-code / no Marlin.** The Arduino runs a custom sketch with a custom command set (`MOVE`, `SPRAY ON/OFF`, `HOME`) — see [[🖥️ Serial Communication Protocol]]. `backend/toolpath_generator.py` still emits G-code and the bridge between them is an **open decision**, tracked in that note.
 >
-> **Dual-X is retained.** 2 of 3 NEMA 23s are procured, both allocated to X; the Y motor is outstanding.
+> **Dual-X is retained.** All 3 NEMA 23s are procured (2026-10-02): two allocated to X, one to Y.
 
 ## Input–Process–Output (IPO)
 

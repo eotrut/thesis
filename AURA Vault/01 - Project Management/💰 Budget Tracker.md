@@ -28,7 +28,7 @@ status: active
 | 14 | Limit switches | 4 | 60 | 240 | — | Shopee PH | |
 | 15 | Power connectors, wiring, terminals | set | 500 | 500 | — | Deeco / hardware | |
 | 16 | Screws, brackets, nuts, T-nuts | set | 600 | 600 | — | Local hardware | |
-| 17 | Paint supplies (testing) | set | 800 | 800 | — | National Book Store / hardware | |
+| 17 | Paint supplies (testing) | set | ~800 *(tentative)* | ~800 *(tentative)* | — | National Book Store / hardware | |
 | 18 | **Contingency (~10%)** | — | — | 2,500 | — | — | keep untouched |
 | | **ESTIMATED TOTAL** | | | **26,090** | **~3,640 spent** | | |
 
@@ -44,7 +44,7 @@ status: active
 
 > [!danger] Most likely to blow the budget
 > - **Linear rails (item 7)** — genuine MGN rails are pricey. **Mitigation:** use V-Slot wheels riding directly in the 2040 extrusion for the prototype; save rails for one axis only if precision demands it.
-> - **NEMA 23 motors (item 2)** — 3 motors add up fast. **Mitigation:** buy 2 first (dual-X) + reuse a spare/borrowed motor for Y initial testing. ✅ *In effect as of 2026-08-03 — the 2 procured motors are both on X; the Y unit is still to be borrowed. Note this also leaves a **third TB6600 (item 3)** outstanding, which the mitigation did not account for.*
+> - **NEMA 23 motors (item 2)** — 3 motors add up fast. **Mitigation:** buy 2 first (dual-X) + reuse a spare/borrowed motor for Y initial testing. ✅ *In effect as of 2026-08-03 — the 2 procured motors are both on X; Update 2026-10-02: Kurt confirms all 3 motors and all 3 TB6600 drivers are now procured, so the borrow-a-Y-motor mitigation is no longer needed. Confirm actual cost and source from receipts before updating the totals.*
 > - **Extrusion (item 1)** — long lengths + shipping. **Mitigation:** buy cut-to-length from a local Pampanga metal supplier instead of shipping full bars.
 
 > [!tip] Cheaper local alternatives

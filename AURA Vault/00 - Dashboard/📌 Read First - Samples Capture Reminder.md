@@ -1,12 +1,12 @@
 ---
 tags: [reminder, pinned, samples]
 created: 2026-08-04
-status: pending
+status: done
 ---
 # 📌 Read First — Samples Capture Reminder
 
-> [!danger] PENDING — do not remove until Kurt confirms it's done
-> This note stays until Kurt explicitly says to remove it.
+> [!success] DONE 2026-10-21 — Kurt checked the folder and confirmed
+> 9 photos are in `samples/` (`wall_01`–`wall_09`), with measurements in `samples/wall_measurements.md`. Note kept for the record; no more reminders needed.
 
 ## What to do
 Capture the `samples/` test image set for the backend:
@@ -23,4 +23,6 @@ Capture the `samples/` test image set for the backend:
 Full detail: [[🔌 Backend API & Web Integration]] → Known limits.
 
 ## Status
-**Not done yet.** Claude: read this note at the start of every session and remind Kurt this is still pending, until he says otherwise.
+**Done 2026-10-21.** 9 held-out wall photos (confirmed not in Roboflow training) saved to `samples/` as `wall_01_front_normal.jpg` … `wall_09_steep_door.jpg`. Marker rectangle measured 4.5 ft × 9 ft (1371.6 × 2743.2 mm), recorded in `samples/wall_measurements.md`. Two photos were rejected (a corner hidden or cut off).
+
+Open follow-up: the top-right tape sits on the aircon backplate, not the wall plane — move it to bare wall if re-shooting.

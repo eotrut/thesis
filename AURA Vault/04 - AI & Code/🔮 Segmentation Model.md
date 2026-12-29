@@ -1,7 +1,7 @@
 ---
 tags: [ai, segmentation, deep-learning]
 created: 2026-03-29
-updated: 2026-08-16
+updated: 2026-10-02
 status: training-in-progress
 ---
 # 🔮 Segmentation Model
@@ -88,6 +88,68 @@ YOLOv8 masks -> morphological clean (open/close) -> contour extraction ->
 
 **Weights saved:** `best.pt` — deployed to `/website/model/best.pt` for backend integration
 **Next training run:** target ~600–1,000 images
+
+---
+
+### 2026-10-02 — Run 3: 1,000-image dataset (PLANNED — Roboflow version settings)
+
+Dataset is annotated to 1,000 images (Kurt, 2026-10-01). Retrain not yet run — the 300-image numbers (Run 2) remain the numbers of record until it is.
+
+> [!note] Scoring rule (followed)
+> mAP/IoU were measured on the raw model output with the brush and smart-select unused (2026-10-03). The standing reminder note was removed at Kurt's request.
+
+**Roboflow dataset version (from the Run 2 recipe in [[📋 Master Task Tracker]] + Run 2 table above):**
+| Setting | Value | Source |
+|---|---|---|
+| Classes | `wall`, `non-paintable` only | Finalized 2026-08-04 — confirm no leftover `door`/`window`/`sign`/`other` from the Meguro bootstrap set |
+| Split | 70 / 20 / 10 (train/val/test) → ~700 / ~200 / ~100 | Run 2 |
+| Preprocessing | Auto-Orient: applied · Resize: **Fit (black edges)** in 640×640 | Run 2 (confirmed from Roboflow screenshot, Kurt 2026-10-02) |
+| Augmentation | Flip: horizontal only · Crop: 0% min / 15% max zoom · Rotation: −10° to +10° · Brightness: −25% to +25% · Exposure: −15% to +15% · Blur: up to 1px | Run 2 (confirmed from Roboflow screenshot; supersedes the earlier ±15° rotation note) |
+| Outputs per training example | 3x (train split only) → ~2,100 train images | Run 2 |
+| Export format | **YOLOv8** (polygon/segmentation labels, Roboflow API snippet for Kaggle) | Run 2 |
+
+**Roboflow source:** workspace `aura-thesis`, project `wall-instance`, **version 4** (downloaded 2026-10-02, format `yolov8`). API key lives in Kaggle Secrets, never in the vault or notebook text.
+
+**Training config (kept identical to Run 2 so the comparison is fair):** YOLOv8n-seg COCO-pretrained · 100 epochs, patience 20 · imgsz 640 · batch 16 · Kaggle Tesla T4.
+
+> [!warning] Keep the `samples/` wall OUT of this dataset
+> The held-out masking-tape-X wall (see [[📌 Read First - Samples Capture Reminder]]) must not be uploaded to Roboflow, or the toolpath/homography tests measure memorization.
+
+**Run 3 results (2026-10-03)** — `aura_seg_v3`, Roboflow `wall-instance` v4: 2,103 train / 200 valid / 101 test. Scored on the model's raw output, brush and smart-select unused.
+
+| Model | mAP@0.50 | mAP@0.50-95 | Precision | Recall |
+|---|---|---|---|---|
+| Run 2 (300 imgs) on the **same 101-image test set** | 0.454 | 0.286 | 0.691 | 0.428 |
+| **Run 3 (1,000 imgs)** on that test set | **0.665** | **0.452** | **0.773** | **0.586** |
+
+> [!warning] Do not compare 0.780 (Run 2) with 0.665 (Run 3) in the paper
+> Run 2's 0.780 came from a 29-image test set; Run 3 is scored on a different, larger 101-image set. The like-for-like comparison is the table above: same test images, both models. Run 2 may have seen some of those 101 images in training (they are drawn from the grown 1,000-image pool), which would flatter the old model, so the gain is if anything understated.
+
+**Per-class (mask) on the same 101 test images:**
+
+| Class | Run 2 P / R | Run 3 P / R |
+|---|---|---|
+| `wall` | 0.782 / 0.341 | 0.830 / 0.511 |
+| `non-paintable` | 0.600 / 0.515 | 0.716 / 0.661 |
+
+`wall` is the weak class on recall (0.511): high precision, low recall — it is conservative, which is the safer failure for a painting robot. Caveat: ~270 wall instances over 101 images means ground truth often has several wall pieces per image; an instance-matching recall at IoU 0.5 can read low if the model returns one big wall mask. Not yet confirmed — a pixel-level wall-coverage check would settle it. (The `mAP50` columns in `summary()` are *box* mAP, not mask — don't quote them.)
+
+**Pixel-level wall check (2026-10-03, supplementary, same 101 test images, conf 0.25, raw output, averaged per image; masks read directly from the model, re-run to remove an outline-drawing artifact — first pass gave 0.789 / 0.825 / 0.942, same conclusion):**
+
+| Model | Wall pixel IoU | Wall covered (pixel recall) | Wall precision |
+|---|---|---|---|
+| Run 2 (300 imgs) | 0.751 | 0.800 | 0.926 |
+| Run 3 (1,000 imgs) | 0.777 | 0.804 | 0.951 |
+
+This confirms the instance-level wall recall (0.511) was largely a measuring effect: ~80% of true wall pixels are covered. It also shows the wall-pixel gain from the retrain is small (+0.026 IoU); most of the mAP jump comes from `non-paintable` objects and boundaries. Remaining ~20% uncovered / ~5% over-painted is the gap the brush and smart-select are meant to close.
+
+Worst test images (new model, wall IoU 0.00–0.38): white doors with a thin wall sliver; a graffiti stone wall (model picked the pavement instead); a rough stripe-textured outdoor wall; a bright interior with a large painting; an entry area with doors. Mostly stock-photo or colour-matched scenes, not typical robot walls — candidate limitation for Chapter 4.
+
+**Run 3 re-train (2026-10-06):** the first `aura_seg_v3` weights were lost (Kaggle interactive session reset before download). Re-trained with identical settings via Save & Run All. Test metrics reproduced exactly: mask mAP@0.50 0.665 · mAP@0.50-95 0.452 · P 0.773 · R 0.586 (val: 0.666 / 0.463 / 0.734 / 0.614). The numbers above therefore stand for the re-trained weights; per-class and pixel-check figures were computed on the first copy of the weights and are expected to be identical (not re-run). **Deployed 2026-10-06:** re-trained `aura_seg_v3` weights are now `website/model/best.pt`; the original 300-image model is kept beside it as `best_300img.pt`.
+
+**Run 4 candidate — YOLOv8s-seg** (150 epochs, patience 30, cos_lr, same data): val 0.690 / 0.492 / P 0.775 / R 0.620; test 0.657 / 0.446 / P 0.780 / R 0.603. Test is a tie with the n model (within noise on 101 images); val is ~+0.02-0.03 higher but val was also used to pick the best epoch. Kaggle T4 inference ~12.2 ms (s) vs ~6.0 ms (n). Not deployed — decision pending.
+
+**Read:** retrain helped (+0.21 mAP@0.50, +0.16 recall on identical test images). Absolute recall is still modest (0.586), so the model still misses wall area on some images. Per-class breakdown not yet checked.
 
 ---
 

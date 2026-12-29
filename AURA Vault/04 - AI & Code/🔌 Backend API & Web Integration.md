@@ -186,3 +186,8 @@ Multipart `image` plus `points` (JSON normalized `[[x,y],…]`), optional `label
 - [x] Add mask-correction payload to `/api/segment` / `/api/toolpath` — done 2026-08-15, see § Manual mask correction above
 - [ ] Add a brush to `color-recommendation.html` if the colour module ever needs it — the endpoint already accepts `mask_correction`, only the UI is missing
 - [ ] Extend `/api/status` with a `paint_level_pct` field once the load-cell sensor is wired — see [[💧 Spray System Design]] § Planned: Paint-Level Monitoring
+
+## GET /api/color-templates (added 2026-10-14, desktop app)
+Returns the seven demographic colour templates for the Browse Templates tab in Color Recommendation: a named five-colour palette per category (CIE LCh with the hex shown), a reason and source per swatch, caveats, full references, and credited example photos. Data lives in `backend/color_templates.py`; checked by `backend/tools/test_color_templates.py`. Labelled "research-supported tendency", not "popular". See [[🎯 Prototype Defense - Panel Recommendations (Oct 2026)]] § Build log, Stage 3.
+
+The desktop app also binds the server to `127.0.0.1` on a free port (the website mode is unchanged) and takes its paths from `backend/app_paths.py` (source layout vs packaged layout).
